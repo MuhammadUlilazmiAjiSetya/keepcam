@@ -350,6 +350,74 @@ function bukaDasbor() {
   };
 }
 
+// ---------- Hasil pencarian ala Mamikos ----------
+let filterCari = "semua";
+function renderHasilCari() {
+  const q = ($("#search-input")?.value || "").toLowerCase();
+  let daftar = semuaKamera().filter((k) =>
+    (k.nama + " " + k.vendor + " " + k.wilayah).toLowerCase().includes(q));
+  if (filterCari === "tersedia") daftar = daftar.filter((k) => k.tersedia);
+  if (filterCari === "promo") daftar = daftar.filter((k) => k.hargaCoret);
+  if (filterCari === "andalan") daftar = daftar.slice(0, 2);
+  $("#hasil-jumlah").textContent = `Ditemukan ${daftar.length} kamera di area sekitar saat ini`;
+  $("#hasil-grid").innerHTML = daftar.map((k) => `
+    <article class="hasil-kartu">
+      <div class="hasil-foto">
+        ${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : ""}
+        <span class="dilihat">📷 Dilihat ${k.id === "r50" ? "461" : k.id === "a6400" ? "500+" : k.id === "xt30" ? "157" : "421"} kali</span>
+      </div>
+      <div class="hasil-isi">
+        <p class="hasil-badge"><span class="badge-umum">${k.tersedia ? "Tersedia" : "Tidak tersedia"}</span>
+          <span class="rating">★ 4.9</span></p>
+        <h3>${k.nama} ${k.vendor}</h3>
+        <p class="hasil-area">${k.wilayah}${k.jarak ? " · " + k.jarak : ""}</p>
+        <p class="muted">${k.spek} · Lensa kit · Baterai · Memori · Tripod</p>
+        ${k.hargaCoret ? `<p class="diskon">⚡ Diskon ${rupiah(k.hargaCoret - k.harga).replace(",00", "")} <span class="old-price">${rupiah(k.hargaCoret)}</span></p>` : ""}
+        <p class="hasil-harga">${rupiah(k.harga)} <small>(per hari)</small></p>
+        <label class="banding-label"><input type="checkbox" data-banding="${k.id}" ${banding.has(k.id) ? "checked" : ""}> Bandingkan</label>
+        <div class="btn-row">
+          <button class="detail-link" type="button" data-detail="${k.id}">Lihat Detail</button>
+          <button class="primary-btn" type="button" data-booking="${k.id}">Booking</button>
+        </div>
+      </div>
+    </article>`).join("") || "<p>Tidak ada kamera yang cocok.</p>";
+  document.querySelectorAll("#hasil-grid [data-detail]").forEach((b) => (b.onclick = () => bukaDetail(b.dataset.detail)));
+  document.querySelectorAll("#hasil-grid [data-booking]").forEach((b) => (b.onclick = () => mintaBooking(b.dataset.booking)));
+  document.querySelectorAll("#hasil-grid [data-banding]").forEach((c) => (c.onchange = () => {
+    if (c.checked && banding.size >= 3) { c.checked = false; toast("Maksimal bandingkan 3 kamera."); return; }
+    c.checked ? banding.add(c.dataset.banding) : banding.delete(c.dataset.banding);
+    renderBanding();
+  }));
+  renderBanding();
+}
+function bukaHasilCari() {
+  tampilHalaman("cari");
+  renderHasilCari();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-filter-cari]").forEach((chip) => chip.onclick = () => {
+  document.querySelectorAll("[data-filter-cari]").forEach((c) => c.classList.remove("active"));
+  chip.classList.add("active");
+  filterCari = chip.dataset.filterCari;
+  renderHasilCari();
+});
+// hitung mundur Promo Ngebut sampai akhir bulan
+function gambarCountdown() {
+  const el = $("#countdown-promo");
+  if (!el) return;
+  const sekarang = new Date();
+  const akhir = new Date(sekarang.getFullYear(), sekarang.getMonth() + 1, 1);
+  let sisa = Math.max(0, Math.floor((akhir - sekarang) / 1000));
+  const hari = Math.floor(sisa / 86400); sisa %= 86400;
+  const jam = String(Math.floor(sisa / 3600)).padStart(2, "0"); sisa %= 3600;
+  const menit = String(Math.floor(sisa / 60)).padStart(2, "0");
+  const detik = String(sisa % 60).padStart(2, "0");
+  el.innerHTML = `<span class="cd">${hari} hari</span> <span class="cd">${jam}</span> : <span class="cd">${menit}</span> : <span class="cd">${detik}</span>`;
+}
+gambarCountdown();
+setInterval(gambarCountdown, 1000);
+$("#btn-peta").onclick = () => toast("Peta lokasi vendor ada di halaman Detail tiap kamera.");
+
 // ---------- Navigasi ----------
 document.querySelectorAll("[data-nav]").forEach((a) => (a.onclick = (e) => {
   e.preventDefault(); tampilHalaman(a.dataset.nav);
@@ -435,7 +503,7 @@ $("#search-form").onsubmit = (e) => {
   $("#search-message").textContent = jumlah
     ? jumlah + " pilihan sesuai pencarianmu ditampilkan di Promo Ngebut."
     : "Belum ada pilihan yang cocok. Coba nama kamera atau lokasi lainnya.";
-  document.getElementById("promo-ngebut").scrollIntoView({ behavior: "smooth" });
+  bukaHasilCari();
 };
 $("#search-input").addEventListener("input", renderKatalog);
 const bukaDaftarVendor = () => {
@@ -469,7 +537,12 @@ document.querySelectorAll("[data-menu]").forEach((a) => a.onclick = (e) => {
     "lensa": "promo-ngebut",
     "paket-konten": "kamera-baru"
   }[a.dataset.menu];
-  if (a.dataset.menu === "kamera") {
+  if (a.dataset.menu === "kamera" || a.dataset.menu === "promo-ngebut") {
+    filterCari = a.dataset.menu === "promo-ngebut" ? "promo" : "semua";
+    bukaHasilCari();
+    return;
+  }
+  if (a.dataset.menu === "kamera-lama") {
     filterKota = "Semua";
     document.querySelectorAll(".city-chip").forEach((c) => c.classList.toggle("active", c.textContent.trim() === "Semua"));
     renderKatalog();
