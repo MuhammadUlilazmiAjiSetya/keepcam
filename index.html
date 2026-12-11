@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-<link rel="stylesheet" href="styles.css?v=1797011523">
+<link rel="stylesheet" href="styles.css?v=1797011713">
 </head>
 <body>
 <div class="topbar">
@@ -36,7 +36,7 @@
         </span>
       </span>
       <a href="#" data-nav="bantuan">Pusat Bantuan</a>
-      <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
+      <a href="#" data-nav="syarat">Syarat dan Ketentuan</a>
     </nav>
     <div id="auth-area"></div>
     <button id="menu-button" class="menu-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-navigation"><i data-lucide="menu"></i></button>
@@ -47,7 +47,7 @@
     <a href="#" id="nav-promosi-mobile">Promosikan Iklan Anda</a>
     <a href="#" data-nav="beranda">Cari Apa?</a>
     <a href="#" data-nav="bantuan">Pusat Bantuan</a>
-    <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
+    <a href="#" data-nav="syarat">Syarat dan Ketentuan</a>
     <a href="#" id="nav-booking-saya-mobile">Booking Saya</a>
   </nav>
 </header>
@@ -346,6 +346,57 @@
   </div>
 </section>
 
+<!-- SYARAT DAN KETENTUAN -->
+<section id="page-syarat" class="page section" hidden>
+  <div class="wrap syarat-layout">
+    <aside class="syarat-sidebar">
+      <a href="#" data-nav="bantuan">ℹ️ Info Umum <span>›</span></a>
+      <a href="#" data-nav="bantuan">🛡️ Kebijakan dan Panduan <span>›</span></a>
+      <a href="#" class="aktif" aria-current="page">📄 Syarat dan Ketentuan <span>›</span></a>
+      <a href="#" data-nav="bantuan">📖 Panduan Keamanan <span>›</span></a>
+      <a href="#" data-nav="tentang">🎧 Hubungi KeepCam</a>
+    </aside>
+    <div class="syarat-isi">
+      <p><a href="#" data-nav="bantuan" class="syarat-kembali">Ke Info Umum</a></p>
+      <h1>Syarat dan Ketentuan</h1>
+
+      <h2>Vendor dan Pelanggan</h2>
+      <button class="syarat-tautan" type="button" data-syarat>Syarat dan Ketentuan Umum</button>
+      <div class="syarat-detail" hidden>
+        <p>KeepCam.com adalah platform rental kamera multi-vendor di DIY (Kota Yogyakarta, Sleman, Bantul, Kulon Progo, Gunungkidul). Pelanggan wajib daftar dan login sebelum booking. DP manual 50% diverifikasi vendor, pelunasan dan serah terima di toko vendor. KeepCam tidak menyimpan KTP, KTM, atau paspor.</p>
+      </div>
+
+      <h2>Vendor</h2>
+      <button class="syarat-tautan" type="button" data-syarat>Syarat dan Ketentuan Layanan untuk Vendor</button>
+      <div class="syarat-detail" hidden>
+        <p>Vendor wajib memberikan data toko, katalog kamera, lensa, dan aksesori yang benar, menjaga ketersediaan unit, serta mengonfirmasi DP yang masuk melalui dasbor vendor. Harga dan status ketersediaan adalah tanggung jawab vendor.</p>
+      </div>
+      <button class="syarat-tautan" type="button" data-syarat>Syarat dan Ketentuan Promosi Iklan Vendor</button>
+      <div class="syarat-detail" hidden>
+        <p>Vendor dapat mempromosikan iklannya melalui katalog dan Promo Ngebut. Materi promosi harus sesuai unit yang benar-benar tersedia di toko vendor.</p>
+      </div>
+      <button class="syarat-tautan" type="button" data-syarat>Syarat dan Ketentuan Program Boost Listing</button>
+      <div class="syarat-detail" hidden>
+        <p>Boost listing menampilkan unit vendor lebih menonjol di katalog. KeepCam dapat menurunkan listing yang datanya tidak benar atau unitnya tidak tersedia.</p>
+      </div>
+
+      <h2>Pelanggan</h2>
+      <button class="syarat-tautan" type="button" data-syarat>Syarat dan Ketentuan Sewa Kamera di KeepCam</button>
+      <div class="syarat-detail" hidden>
+        <p>Pelanggan memilih kamera, lensa, atau aksesori, menentukan tanggal sewa dan kembali, lalu membayar DP 50%. Voucher MULAISEWA memotong Rp35.000 untuk sewa pertama. Ambil dan kembalikan unit di toko vendor sesuai jadwal.</p>
+      </div>
+      <button class="syarat-tautan" type="button" data-syarat>Syarat dan Ketentuan Sewa Aman Bisa Refund</button>
+      <div class="syarat-detail" hidden>
+        <p>Promo Sewa Aman Bisa Refund berlaku mengikuti ketentuan vendor. Pembatalan sebelum jadwal ambil dapat diajukan ke vendor untuk pengembalian DP sesuai kebijakan toko.</p>
+      </div>
+      <button class="syarat-tautan" type="button" data-syarat>Syarat dan Ketentuan Promo Ngebut dan Voucher</button>
+      <div class="syarat-detail" hidden>
+        <p>Promo Ngebut dan voucher berlaku selama periode promo dan stok unit tersedia. Satu voucher hanya untuk satu booking dan tidak dapat digabung dengan promo lain kecuali dinyatakan sebaliknya.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- HALAMAN LAIN -->
 <section id="page-detail" class="page wrap section" hidden></section>
 <section id="page-booking" class="page wrap section" hidden></section>
@@ -392,7 +443,7 @@
         <a href="#" data-nav="tentang">Tentang Kami</a>
         <a href="#" data-nav="bantuan">Pusat Bantuan</a>
         <a href="#footer">Kebijakan Privasi</a>
-        <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
+        <a href="#" data-nav="syarat">Syarat dan Ketentuan</a>
         <a href="#" id="nav-booking-saya-footer">Booking Saya</a>
       </nav>
     </div>
@@ -432,6 +483,6 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797011523"></script>
+<script src="app.js?v=1797011713"></script>
 </body>
 </html>

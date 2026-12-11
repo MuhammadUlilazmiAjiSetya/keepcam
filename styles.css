@@ -271,3 +271,21 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 .bantuan-selengkapnya:hover{color:var(--orange-dark)}
 @media(max-width:900px){.bantuan-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.bantuan-grid,.bantuan-kategori{grid-template-columns:1fr}.bantuan-kartu img{height:210px}.bantuan-tabs{justify-content:flex-start}}
+/* Syarat dan Ketentuan ala Pusat Bantuan Mamikos */
+.syarat-layout{display:grid;grid-template-columns:300px 1fr;gap:64px;padding-bottom:80px}
+.syarat-sidebar{display:flex;flex-direction:column;gap:8px;align-self:start;position:sticky;top:120px}
+.syarat-sidebar a{display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:999px;
+  font-weight:700;color:var(--navy);font-size:16px}
+.syarat-sidebar a span{margin-left:auto}
+.syarat-sidebar a:hover{background:var(--pale)}
+.syarat-sidebar a.aktif{background:#2f3437;color:#fff}
+.syarat-kembali{text-decoration:underline;font-weight:600}
+.syarat-isi h1{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(30px,4vw,44px);letter-spacing:-1.2px;margin:18px 0 34px}
+.syarat-isi h2{font-family:"Plus Jakarta Sans",sans-serif;font-size:27px;margin:38px 0 18px}
+.syarat-tautan{display:block;background:none;border:0;padding:0;margin:0 0 22px;cursor:pointer;
+  font-size:20px;color:#333;text-align:left}
+.syarat-tautan:hover{color:var(--orange-dark)}
+.syarat-detail{background:#f8fafc;border:1px solid var(--line);border-radius:14px;
+  padding:18px 22px;margin:-8px 0 26px;line-height:1.7;color:#45546a;max-width:760px}
+.syarat-detail p{margin:0}
+@media(max-width:860px){.syarat-layout{grid-template-columns:1fr;gap:26px}.syarat-sidebar{position:static}}

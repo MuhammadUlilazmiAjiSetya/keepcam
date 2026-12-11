@@ -602,6 +602,11 @@ $("#form-bantuan").onsubmit = (e) => { e.preventDefault(); renderBantuan(); };
 $("#cari-bantuan").addEventListener("input", renderBantuan);
 renderBantuan();
 
+document.querySelectorAll("[data-syarat]").forEach((btn) => btn.onclick = () => {
+  const detail = btn.nextElementSibling;
+  detail.hidden = !detail.hidden;
+});
+
 // ---------- Navigasi ----------
 document.querySelectorAll("[data-nav]").forEach((a) => (a.onclick = (e) => {
   e.preventDefault(); tampilHalaman(a.dataset.nav);
