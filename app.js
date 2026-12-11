@@ -17,6 +17,7 @@ let pengguna = baca("keepcam_pengguna", []);      // {nama,email,sandi,peran,tok
 let sesi = baca("keepcam_sesi", null);            // email pengguna yang login
 let bookings = baca("keepcam_bookings", []);      // booking terikat akun
 let kameraVendor = baca("keepcam_kamera_vendor", []);
+let aksesoriVendor = baca("keepcam_aksesori_vendor", []);
 let banding = new Set();
 let pendingBookingId = null; // kamera yang mau di-booking sebelum login
 let modeAuth = "masuk";
@@ -203,6 +204,7 @@ function bukaDetail(id) {
       <p class="muted">Lokasi vendor dapat dilihat di Google Maps. Jika peta gagal dimuat, alamat di atas tetap berlaku. Serah terima di toko vendor, tanpa upload KTP.</p>
       <div class="btn-row">
         <button class="btn" id="detail-booking">Booking</button>
+        <button class="btn btn-outline" id="detail-aksesori">🔭 Lensa &amp; Aksesori</button>
         <a class="btn btn-outline" target="_blank" rel="noopener"
            href="https://www.google.com/maps/search/${encodeURIComponent(k.vendor + " " + k.alamat)}">Lihat di Peta</a>
       </div>
@@ -215,6 +217,7 @@ function bukaDetail(id) {
   tampilHalaman("detail");
   $("#detail-kembali").onclick = () => tampilHalaman("beranda");
   $("#detail-booking").onclick = () => mintaBooking(id);
+  $("#detail-aksesori").onclick = () => bukaAksesori();
   document.querySelectorAll("[data-detail-lain]").forEach((b) => (b.onclick = () => bukaDetail(b.dataset.detailLain)));
 }
 
@@ -286,11 +289,13 @@ function bukaBookingSaya() {
 function bukaDasbor() {
   const u = akun();
   const kameraSaya = kameraVendor.filter((k) => k.pemilik === sesi);
+  const aksesoriSaya = aksesoriVendor.filter((a) => a.pemilik === sesi);
   const bookingMasuk = bookings.filter((b) => b.vendor === u.toko);
   $("#dasbor-isi").innerHTML = `
     <div class="grid grid-3">
       <article class="card"><h3>${u.toko}</h3><p class="muted">Toko kamu</p></article>
       <article class="card"><h3>${kameraSaya.length}</h3><p class="muted">Kamera kamu di katalog</p></article>
+      <article class="card"><h3>${aksesoriSaya.length}</h3><p class="muted">Lensa &amp; aksesori kamu</p></article>
       <article class="card"><h3>${bookingMasuk.length}</h3><p class="muted">Booking masuk</p></article>
     </div>
     <h2>Booking masuk</h2>
@@ -317,6 +322,24 @@ function bukaDasbor() {
       <label>Wilayah <select id="km-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
       <label>Spesifikasi <input id="km-spek" placeholder="mis. Full frame 24.2MP"></label>
       <button class="btn" type="submit">Tambah ke Katalog</button>
+    </form>
+    <h2>Lensa &amp; aksesori saya</h2>
+    ${aksesoriSaya.map((a) => `
+      <article class="card" style="margin-bottom:14px"><h3>${a.nama}</h3>
+      <p class="harga">${rupiah(a.harga)}<span class="muted">/hari</span> · ${a.kategori} · ${a.wilayah} · ${a.tersedia ? "Tersedia" : "Tidak tersedia"}</p>
+      <div class="btn-row">
+        <button class="btn btn-outline" data-ubah-harga-aksesori="${a.id}">Ubah Harga</button>
+        <button class="btn btn-outline" data-ubah-status-aksesori="${a.id}">${a.tersedia ? "Tandai Tidak Tersedia" : "Tandai Tersedia"}</button>
+        <button class="btn btn-outline" data-hapus-aksesori="${a.id}">Hapus</button>
+      </div></article>`).join("") || "<p>Belum ada lensa atau aksesori. Tambahkan di bawah.</p>"}
+    <h2>Tambah lensa / aksesori</h2>
+    <form id="form-aksesori" class="card">
+      <label>Nama barang <input id="ak-nama" required placeholder="mis. Lensa Sony 50mm f/1.8"></label>
+      <label>Kategori <select id="ak-kategori"><option>Lensa</option><option>Baterai</option><option>Gimbal</option><option>Memori</option><option>Tripod</option></select></label>
+      <label>Harga per hari (Rp) <input id="ak-harga" type="number" min="1" required></label>
+      <label>Wilayah <select id="ak-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
+      <label>Spesifikasi <input id="ak-spek" placeholder="mis. Mount Sony E, f/1.8"></label>
+      <button class="btn" type="submit">Tambah ke Lensa &amp; Aksesori</button>
     </form>`;
   tampilHalaman("dasbor");
 
@@ -337,6 +360,31 @@ function bukaDasbor() {
     kameraVendor = kameraVendor.filter((x) => x.id !== b.dataset.hapus);
     simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); bukaDasbor();
   }));
+  document.querySelectorAll("[data-ubah-harga-aksesori]").forEach((b) => (b.onclick = () => {
+    const a = aksesoriVendor.find((x) => x.id === b.dataset.ubahHargaAksesori);
+    const harga = Number(prompt("Harga baru per hari (Rp):", a.harga));
+    if (harga > 0) { a.harga = harga; simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaDasbor(); }
+  }));
+  document.querySelectorAll("[data-ubah-status-aksesori]").forEach((b) => (b.onclick = () => {
+    const a = aksesoriVendor.find((x) => x.id === b.dataset.ubahStatusAksesori);
+    a.tersedia = !a.tersedia; simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaDasbor();
+  }));
+  document.querySelectorAll("[data-hapus-aksesori]").forEach((b) => (b.onclick = () => {
+    aksesoriVendor = aksesoriVendor.filter((x) => x.id !== b.dataset.hapusAksesori);
+    simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaDasbor();
+  }));
+  $("#form-aksesori").onsubmit = (e) => {
+    e.preventDefault();
+    aksesoriVendor.push({
+      id: "a" + Date.now(), pemilik: sesi, nama: $("#ak-nama").value.trim(),
+      kategori: $("#ak-kategori").value, harga: Number($("#ak-harga").value),
+      vendor: u.toko, wilayah: $("#ak-wilayah").value, alamat: u.toko,
+      spek: $("#ak-spek").value.trim() || "-", tersedia: true,
+      gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg",
+    });
+    simpan("keepcam_aksesori_vendor", aksesoriVendor);
+    bukaDasbor(); toast("Lensa/aksesori ditambahkan, langsung tampil di halaman Lensa & Aksesori.");
+  };
   $("#form-kamera").onsubmit = (e) => {
     e.preventDefault();
     kameraVendor.push({
@@ -361,10 +409,11 @@ const AKSESORI = [
   { id: "tripod", nama: "Tripod Kamera Aluminium", kategori: "Tripod", harga: 25000, vendor: "Sewa Kamera Bantul", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Tripod aluminium ringan, tinggi maksimal 160 cm", tersedia: true, gambar: "https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg" },
   { id: "lensa-kit", nama: "Lensa Kit 18-55mm", kategori: "Lensa", harga: 35000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Lensa kit serbaguna untuk foto dan video", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" }
 ];
-const semuaBarang = () => [...semuaKamera(), ...AKSESORI];
+const semuaAksesori = () => [...AKSESORI, ...aksesoriVendor];
+const semuaBarang = () => [...semuaKamera(), ...semuaAksesori()];
 let kategoriAksesori = "Semua";
 function renderAksesori() {
-  const daftar = AKSESORI.filter((a) => kategoriAksesori === "Semua" || a.kategori === kategoriAksesori);
+  const daftar = semuaAksesori().filter((a) => kategoriAksesori === "Semua" || a.kategori === kategoriAksesori);
   $("#aksesori-jumlah").textContent = `Ditemukan ${daftar.length} lensa & aksesori di area sekitar saat ini`;
   $("#aksesori-grid").innerHTML = daftar.map((a) => `
     <article class="hasil-kartu">
@@ -530,7 +579,12 @@ mobileNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () =>
 document.querySelectorAll(".category-chip").forEach((chip) => chip.onclick = () => {
   document.querySelectorAll(".category-chip").forEach((c) => { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
   chip.classList.add("active"); chip.setAttribute("aria-pressed", "true");
-  $("#search-message").textContent = "Kategori " + chip.textContent.trim() + " dipilih.";
+  const kat = chip.textContent.trim();
+  $("#search-message").textContent = "Kategori " + kat + " dipilih.";
+  if (kat === "Kamera") { filterCari = "semua"; bukaHasilCari(); }
+  else { kategoriAksesori = kat; bukaAksesori();
+    document.querySelectorAll("[data-kategori-aksesori]").forEach((c) =>
+      c.classList.toggle("active", c.dataset.kategoriAksesori === kat)); }
 });
 document.querySelectorAll(".city-chip").forEach((chip) => chip.onclick = () => {
   document.querySelectorAll(".city-chip").forEach((c) => { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
