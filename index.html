@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KeepCam.com — Sewa Kamera di Yogyakarta</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="#" data-nav="beranda">KeepCam<span>.com</span></a>
+  <nav>
+    <a href="#" data-nav="beranda">Beranda</a>
+    <a href="#" data-nav="promo">Promo</a>
+    <a href="#" data-nav="tentang">Tentang Kami</a>
+    <a href="#" id="nav-booking-saya">Booking Saya</a>
+    <a href="#" id="nav-dasbor" hidden>Dasbor Vendor</a>
+  </nav>
+  <div id="auth-area"></div>
+</header>
+
+<main>
+  <!-- BERANDA -->
+  <section id="page-beranda" class="page">
+    <div class="hero">
+      <h1>Mau cari apa?</h1>
+      <p>Sewa kamera dari banyak vendor di Yogyakarta, bandingkan harga, booking dalam satu tempat.</p>
+      <div class="search-row">
+        <input id="search" type="search" placeholder="Cari kamera, misalnya Sony A6400">
+        <select id="filter-wilayah">
+          <option value="">Semua wilayah DIY</option>
+          <option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option>
+          <option>Kulon Progo</option><option>Gunungkidul</option>
+        </select>
+        <select id="filter-urut">
+          <option value="">Urutkan</option>
+          <option value="murah">Harga termurah</option>
+          <option value="mahal">Harga termahal</option>
+        </select>
+      </div>
+    </div>
+
+    <h2>Promo untukmu</h2>
+    <div class="grid grid-3">
+      <article class="card promo"><h3>Voucher MULAISEWA</h3><p>Potongan Rp35.000 untuk booking pertamamu.</p><button class="btn" data-pakai-voucher>Pakai Voucher</button></article>
+      <article class="card promo"><h3>Sewa Aman Bisa Refund</h3><p>DP kembali bila vendor membatalkan booking.</p></article>
+      <article class="card promo"><h3>Promo Ngebut</h3><p>Konfirmasi booking lebih cepat dari vendor pilihan.</p></article>
+    </div>
+
+    <h2>Kamera populer</h2>
+    <p class="muted">Centang “Bandingkan” pada maksimal 3 kamera untuk membandingkan.</p>
+    <div id="katalog" class="grid grid-4"></div>
+    <div id="bandingkan"></div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="page-detail" class="page" hidden></section>
+
+  <!-- BOOKING -->
+  <section id="page-booking" class="page" hidden></section>
+
+  <!-- BOOKING SAYA -->
+  <section id="page-booking-saya" class="page" hidden>
+    <h1>Booking Saya</h1>
+    <div id="daftar-booking"></div>
+  </section>
+
+  <!-- DASBOR VENDOR -->
+  <section id="page-dasbor" class="page" hidden>
+    <h1>Dasbor Vendor</h1>
+    <div id="dasbor-isi"></div>
+  </section>
+
+  <!-- PROMO -->
+  <section id="page-promo" class="page" hidden>
+    <h1>Promo</h1>
+    <div class="grid grid-3">
+      <article class="card promo"><h3>Voucher MULAISEWA</h3><p>Potongan Rp35.000 untuk booking pertamamu.</p><button class="btn" data-pakai-voucher>Pakai Voucher</button></article>
+      <article class="card promo"><h3>Sewa Aman Bisa Refund</h3><p>DP kembali bila vendor membatalkan booking.</p></article>
+      <article class="card promo"><h3>Promo Ngebut</h3><p>Konfirmasi booking lebih cepat dari vendor pilihan.</p></article>
+    </div>
+  </section>
+
+  <!-- TENTANG -->
+  <section id="page-tentang" class="page" hidden>
+    <h1>Tentang Kami</h1>
+    <p>KeepCam.com adalah website rental kamera multi-vendor untuk wilayah DIY: Kota Yogyakarta, Sleman, Bantul, Kulon Progo, dan Gunungkidul.</p>
+    <p>Kami membantu vendor mempromosikan kameranya, dan membantu pelanggan menemukan vendor yang tepat dengan mudah: cek stok, bandingkan harga, lihat lokasi toko, lalu booking.</p>
+    <h2>Cara sewa</h2>
+    <ol>
+      <li>Daftar akun, lalu cari dan bandingkan kamera.</li>
+      <li>Booking dan bayar DP manual 50%.</li>
+      <li>Ambil kamera di toko vendor, verifikasi identitas dan pelunasan di tempat.</li>
+    </ol>
+    <p class="muted">Prototipe proyek mahasiswa. Tidak ada upload KTP; serah terima dilakukan di toko vendor.</p>
+  </section>
+</main>
+
+<footer>
+  <p>KeepCam.com — Sewa kamera di Yogyakarta. Prototipe proyek mahasiswa.</p>
+</footer>
+
+<!-- MODAL AUTH -->
+<div id="modal-auth" class="modal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="auth-close" aria-label="Tutup">&times;</button>
+    <h2 id="auth-judul">Masuk</h2>
+    <p class="muted" id="auth-pesan"></p>
+    <form id="form-auth">
+      <label id="field-nama" hidden>Nama
+        <input id="auth-nama" type="text" autocomplete="name">
+      </label>
+      <label id="field-peran" hidden>Daftar sebagai
+        <select id="auth-peran">
+          <option value="pelanggan">Pelanggan</option>
+          <option value="vendor">Vendor</option>
+        </select>
+      </label>
+      <label id="field-toko" hidden>Nama toko (vendor)
+        <input id="auth-toko" type="text">
+      </label>
+      <label>Email
+        <input id="auth-email" type="email" required autocomplete="email">
+      </label>
+      <label>Kata sandi
+        <input id="auth-sandi" type="password" required autocomplete="current-password">
+      </label>
+      <p class="error" id="auth-error"></p>
+      <button class="btn btn-block" type="submit" id="auth-submit">Masuk</button>
+    </form>
+    <p class="muted" id="auth-switch"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
