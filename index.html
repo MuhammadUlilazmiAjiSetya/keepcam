@@ -2,125 +2,282 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KeepCam.com — Sewa Kamera di Yogyakarta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Temukan kamera dan perlengkapan fotografi untuk disewa dengan mudah di KeepCam.">
+<title>KeepCam - Cari dan Sewa Kamera Secara Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <a class="logo" href="#" data-nav="beranda"><span class="logo-ikon">📷</span>keepcam</a>
-  <nav>
-    <a href="#" data-nav="beranda">Beranda</a>
-    <a href="#" data-nav="promo">Promo</a>
-    <a href="#" data-nav="tentang">Tentang Kami</a>
-    <a href="#" id="nav-booking-saya">Booking Saya</a>
-    <a href="#" id="nav-dasbor" hidden>Dasbor Vendor</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#" data-nav="beranda" aria-label="keepcam, kembali ke atas"><span class="brand-mark"><i data-lucide="camera"></i></span><span>keepcam</span></a>
+    <nav class="desktop-nav" aria-label="Navigasi utama">
+      <a href="#footer">Download App</a>
+      <a href="#" data-nav="beranda" data-scroll="promo-ngebut">Sewa Kamera</a>
+      <a href="#" id="nav-promosi">Promosikan Iklan Anda</a>
+      <a href="#" data-nav="beranda">Cari Apa?</a>
+      <a href="#" data-nav="tentang">Pusat Bantuan</a>
+      <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
+    </nav>
+    <div id="auth-area"></div>
+    <button id="menu-button" class="menu-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-navigation"><i data-lucide="menu"></i></button>
+  </div>
+  <nav id="mobile-navigation" class="mobile-nav" aria-label="Navigasi seluler">
+    <a href="#footer">Download App</a>
+    <a href="#" data-nav="beranda" data-scroll="promo-ngebut">Sewa Kamera</a>
+    <a href="#" id="nav-promosi-mobile">Promosikan Iklan Anda</a>
+    <a href="#" data-nav="beranda">Cari Apa?</a>
+    <a href="#" data-nav="tentang">Pusat Bantuan</a>
+    <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
+    <a href="#" id="nav-booking-saya-mobile">Booking Saya</a>
   </nav>
-  <div id="auth-area"></div>
 </header>
 
 <main>
-  <!-- BERANDA -->
-  <section id="page-beranda" class="page">
-    <div class="hero">
-     <div class="hero-teks">
-      <span class="hero-badge">✦ SEWA KAMERA JADI LEBIH MUDAH</span>
-      <h1>Mau cari apa?</h1>
-      <p>Dapatkan infonya dan langsung sewa di KeepCam</p>
-      <div class="search-row">
-        <input id="search" type="search" placeholder="Masukkan nama kamera/lokasi/area">
-        <select id="filter-wilayah">
-          <option value="">Semua wilayah DIY</option>
-          <option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option>
-          <option>Kulon Progo</option><option>Gunungkidul</option>
-        </select>
-        <select id="filter-urut">
-          <option value="">Urutkan</option>
-          <option value="murah">Harga termurah</option>
-          <option value="mahal">Harga termahal</option>
-        </select>
-        <button class="btn btn-cari" id="btn-cari" type="button">CARI</button>
+<!-- BERANDA -->
+<div id="page-beranda" class="page">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow"><i data-lucide="sparkles" style="width:13px;height:13px"></i> Sewa kamera jadi lebih mudah</span>
+        <h1>Mau cari apa?</h1>
+        <p class="hero-sub">Dapatkan infonya dan langsung sewa di KeepCam</p>
+        <form id="search-form" class="search-bar" role="search">
+          <i data-lucide="search"></i>
+          <label class="sr-only" for="search-input">Cari lokasi atau kamera</label>
+          <input id="search-input" type="search" placeholder="Masukkan nama lokasi/alamat/area">
+          <button class="primary-btn" type="submit">CARI</button>
+        </form>
+        <p id="search-message" class="search-message" aria-live="polite"></p>
+        <div class="category-row" aria-label="Pilih kategori">
+          <span class="category-label">Kategori populer:</span>
+          <button class="chip active category-chip" type="button" aria-pressed="true"><i data-lucide="camera"></i>Kamera</button>
+          <button class="chip category-chip" type="button" aria-pressed="false"><i data-lucide="aperture"></i>Lensa</button>
+          <button class="chip category-chip" type="button" aria-pressed="false"><i data-lucide="battery-full"></i>Baterai</button>
+          <button class="chip category-chip" type="button" aria-pressed="false"><i data-lucide="move-3d"></i>Gimbal</button>
+          <button class="chip category-chip" type="button" aria-pressed="false"><i data-lucide="sd-card"></i>Memori</button>
+        </div>
       </div>
-      <div class="kategori">
-        <span>📷 Mirrorless</span><span>🎥 Video 4K</span><span>🎓 Tugas Kuliah</span>
-        <span>🎬 Konten Kreator</span><span>📍 Dekat Kampus</span>
+      <div class="hero-visual">
+        <div class="hero-blob"></div>
+        <img src="https://images.pexels.com/photos/30758144/pexels-photo-30758144.jpeg" alt="Kamera mirrorless di latar oranye" loading="lazy">
+        <span class="floating-note"><i data-lucide="badge-check"></i> Pilihan kamera lengkap</span>
       </div>
-     </div>
-     <div class="hero-foto">
-       <img class="hero-foto-besar" src="https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535114ld.jpg" alt="Canon EOS R50">
-       <img class="hero-foto-kecil" src="https://threestonefarm.com/wp-content/uploads/Sony_a6400.jpg" alt="Sony A6400">
-       <div class="hero-label label-atas">Canon EOS R50<br><strong>Rp99.000/hari</strong></div>
-       <div class="hero-label label-bawah">● Tersedia di Sleman · 2,1 km</div>
-     </div>
-    </div>
-    <div class="statistik">
-      <div><span class="stat-ikon">📍</span><strong>5 Wilayah</strong><span>Kota Yogyakarta, Sleman, Bantul, Kulon Progo, Gunungkidul</span></div>
-      <div><span class="stat-ikon">💳</span><strong>DP 50%</strong><span>Transfer manual, diverifikasi vendor</span></div>
-      <div><span class="stat-ikon">⚖️</span><strong>Bandingkan 3 Unit</strong><span>Harga dan spesifikasi berdampingan</span></div>
-      <div><span class="stat-ikon">🤝</span><strong>Tanpa Upload KTP</strong><span>Serah terima langsung di toko vendor</span></div>
-    </div>
-
-    <h2>Promo untukmu</h2>
-    <div class="grid grid-3">
-      <article class="card promo"><h3>Voucher MULAISEWA</h3><p>Potongan Rp35.000 untuk booking pertamamu.</p><button class="btn" data-pakai-voucher>Pakai Voucher</button></article>
-      <article class="card promo"><h3>Sewa Aman Bisa Refund</h3><p>DP kembali bila vendor membatalkan booking.</p></article>
-      <article class="card promo"><h3>Promo Ngebut</h3><p>Konfirmasi booking lebih cepat dari vendor pilihan.</p></article>
-    </div>
-
-    <h2>Kamera populer</h2>
-    <p class="muted">Centang “Bandingkan” pada maksimal 3 kamera untuk membandingkan.</p>
-    <div id="katalog" class="grid grid-4"></div>
-    <div id="bandingkan"></div>
-  </section>
-
-  <!-- DETAIL -->
-  <section id="page-detail" class="page" hidden></section>
-
-  <!-- BOOKING -->
-  <section id="page-booking" class="page" hidden></section>
-
-  <!-- BOOKING SAYA -->
-  <section id="page-booking-saya" class="page" hidden>
-    <h1>Booking Saya</h1>
-    <div id="daftar-booking"></div>
-  </section>
-
-  <!-- DASBOR VENDOR -->
-  <section id="page-dasbor" class="page" hidden>
-    <h1>Dasbor Vendor</h1>
-    <div id="dasbor-isi"></div>
-  </section>
-
-  <!-- PROMO -->
-  <section id="page-promo" class="page" hidden>
-    <h1>Promo</h1>
-    <div class="grid grid-3">
-      <article class="card promo"><h3>Voucher MULAISEWA</h3><p>Potongan Rp35.000 untuk booking pertamamu.</p><button class="btn" data-pakai-voucher>Pakai Voucher</button></article>
-      <article class="card promo"><h3>Sewa Aman Bisa Refund</h3><p>DP kembali bila vendor membatalkan booking.</p></article>
-      <article class="card promo"><h3>Promo Ngebut</h3><p>Konfirmasi booking lebih cepat dari vendor pilihan.</p></article>
     </div>
   </section>
 
-  <!-- TENTANG -->
-  <section id="page-tentang" class="page" hidden>
-    <h1>Tentang Kami</h1>
-    <p>KeepCam.com adalah website rental kamera multi-vendor untuk wilayah DIY: Kota Yogyakarta, Sleman, Bantul, Kulon Progo, dan Gunungkidul.</p>
-    <p>Kami membantu vendor mempromosikan kameranya, dan membantu pelanggan menemukan vendor yang tepat dengan mudah: cek stok, bandingkan harga, lihat lokasi toko, lalu booking.</p>
-    <h2>Cara sewa</h2>
+  <section id="promo" class="section">
+    <div class="wrap">
+      <div class="section-heading">
+        <div>
+          <h2>Promo pilihan untukmu</h2>
+          <p>Penawaran menarik untuk setiap cerita yang ingin kamu abadikan.</p>
+        </div>
+        <a class="text-link" href="#" data-nav="promo">Lihat semua promo <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="promo-layout" id="promo-cards">
+        <article class="promo-card is-current">
+          <div class="promo-content">
+            <span class="promo-kicker">Sewa tanpa ragu</span>
+            <h3>Sewa Aman Bisa Refund</h3>
+            <p>Lebih nyaman saat rencana berubah.</p>
+          </div>
+          <img src="https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg" alt="Kamera di atas meja kayu" loading="lazy">
+        </article>
+        <article class="promo-card">
+          <div class="promo-content">
+            <span class="promo-kicker">Harga spesial</span>
+            <h3>Promo Ngebut Diskon Sewa Kamera</h3>
+            <p>Ambil kesempatan sebelum lewat.</p>
+          </div>
+          <img src="https://images.pexels.com/photos/19969452/pexels-photo-19969452.jpeg" alt="Kamera Sony mirrorless" loading="lazy">
+        </article>
+        <article class="promo-card">
+          <div class="promo-content">
+            <span class="promo-kicker">Buat sewa pertamamu</span>
+            <h3>Voucher Rp35.000</h3>
+            <span class="promo-code">MULAISEWA</span>
+            <p style="margin-top:10px"><button class="chip" type="button" data-pakai-voucher>Pakai Voucher</button></p>
+          </div>
+          <img src="https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg" alt="Kamera Fujifilm di tripod" loading="lazy">
+        </article>
+      </div>
+      <div class="carousel-controls" aria-label="Kendali promo">
+        <button id="promo-prev" class="round-control" type="button" aria-label="Promo sebelumnya"><i data-lucide="chevron-left"></i></button>
+        <div class="dots">
+          <button class="dot active" type="button" aria-label="Tampilkan promo 1" aria-current="true"></button>
+          <button class="dot" type="button" aria-label="Tampilkan promo 2"></button>
+          <button class="dot" type="button" aria-label="Tampilkan promo 3"></button>
+        </div>
+        <button id="promo-next" class="round-control" type="button" aria-label="Promo berikutnya"><i data-lucide="chevron-right"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="daftar-toko" class="wrap">
+    <div class="owner-panel">
+      <img class="owner-image" src="https://images.pexels.com/photos/31006900/pexels-photo-31006900.jpeg" alt="Etalase kamera di toko" loading="lazy">
+      <div class="owner-copy">
+        <h2>Daftarkan toko anda di KeepCam</h2>
+        <p>Berbagai fitur dan layanan untuk bisnis Rental anda</p>
+      </div>
+      <button class="primary-btn" type="button" id="btn-daftar-toko">Pelajari Lebih Lanjut <i data-lucide="arrow-up-right" style="width:16px;height:16px"></i></button>
+    </div>
+  </section>
+
+  <section id="promo-ngebut" class="section">
+    <div class="wrap">
+      <div class="section-heading">
+        <div>
+          <h2>Promo Ngebut</h2>
+          <p>Kamera pilihan dengan harga yang sayang dilewatkan.</p>
+        </div>
+        <a class="text-link" href="#kamera-baru">Lihat Semua <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="filter-row" aria-label="Pilih kota">
+        <button class="chip active city-chip" type="button" aria-pressed="true">Semua</button>
+        <button class="chip city-chip" type="button" aria-pressed="false">Kota Yogyakarta</button>
+        <button class="chip city-chip" type="button" aria-pressed="false">Sleman</button>
+        <button class="chip city-chip" type="button" aria-pressed="false">Bantul</button>
+        <button class="chip city-chip" type="button" aria-pressed="false">Kulon Progo</button>
+        <button class="chip city-chip" type="button" aria-pressed="false">Gunungkidul</button>
+      </div>
+      <div class="listing-grid" id="katalog"></div>
+      <div id="bandingkan"></div>
+    </div>
+  </section>
+
+  <section id="pemilik-toko" class="section">
+    <div class="wrap">
+      <div class="section-heading">
+        <div>
+          <h2>Spesial dari Pemilik Toko</h2>
+          <p>Pilihan perlengkapan dari toko rental untuk kebutuhan kreatifmu.</p>
+        </div>
+        <a class="text-link" href="#kamera-baru">Jelajahi <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="discovery-grid">
+        <article class="small-card"><img src="https://images.pexels.com/photos/31006900/pexels-photo-31006900.jpeg" alt="Etalase kamera" loading="lazy"><div class="small-content"><h3>Ruang Kamera Jogja</h3><p>Temukan kamera dan aksesori untuk proyek berikutnya.</p><a class="text-link" href="#promo-ngebut">Jelajahi <i data-lucide="arrow-right"></i></a></div></article>
+        <article class="small-card"><img src="https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" alt="Etalase lensa kamera" loading="lazy"><div class="small-content"><h3>Lensa Cerita</h3><p>Lengkapi pemotretanmu dengan pilihan lensa.</p><a class="text-link" href="#promo-ngebut">Jelajahi <i data-lucide="arrow-right"></i></a></div></article>
+        <article class="small-card"><img src="https://images.pexels.com/photos/18880006/pexels-photo-18880006.jpeg" alt="Perlengkapan studio foto" loading="lazy"><div class="small-content"><h3>Sudut Kreatif</h3><p>Peralatan siap menemani ide foto dan videomu.</p><a class="text-link" href="#promo-ngebut">Jelajahi <i data-lucide="arrow-right"></i></a></div></article>
+        <article class="small-card"><img src="https://images.pexels.com/photos/30553304/pexels-photo-30553304.jpeg" alt="Koleksi kamera di toko" loading="lazy"><div class="small-content"><h3>Teman Jepret</h3><p>Beragam kamera untuk setiap momen istimewa.</p><a class="text-link" href="#promo-ngebut">Jelajahi <i data-lucide="arrow-right"></i></a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="kamera-baru" class="section">
+    <div class="wrap">
+      <div class="section-heading">
+        <div>
+          <h2>Pilihan Kamera Baru Buatmu</h2>
+          <p>Cari teman baru untuk hasil jepretan yang berbeda.</p>
+        </div>
+        <a class="text-link" href="#promo-ngebut">Lihat Semua <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="discovery-grid">
+        <article class="small-card"><img src="https://images.pexels.com/photos/30758140/pexels-photo-30758140.jpeg" alt="Kamera mirrorless latar oranye" loading="lazy"><div class="small-content"><h3>Kamera untuk Konten</h3><p>Ringkas, praktis, dan siap diajak berkarya.</p><a class="text-link" href="#promo-ngebut">Lihat pilihan <i data-lucide="arrow-right"></i></a></div></article>
+        <article class="small-card"><img src="https://images.pexels.com/photos/19969452/pexels-photo-19969452.jpeg" alt="Kamera Sony mirrorless" loading="lazy"><div class="small-content"><h3>Kamera untuk Jalan-Jalan</h3><p>Abadikan perjalanan tanpa banyak bawaan.</p><a class="text-link" href="#promo-ngebut">Lihat pilihan <i data-lucide="arrow-right"></i></a></div></article>
+        <article class="small-card"><img src="https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg" alt="Kamera Fujifilm di tripod" loading="lazy"><div class="small-content"><h3>Kamera untuk Potret</h3><p>Buat setiap ekspresi terasa lebih hidup.</p><a class="text-link" href="#promo-ngebut">Lihat pilihan <i data-lucide="arrow-right"></i></a></div></article>
+        <article class="small-card"><img src="https://images.pexels.com/photos/37202132/pexels-photo-37202132.jpeg" alt="Kamera di atas meja kayu" loading="lazy"><div class="small-content"><h3>Kamera untuk Acara</h3><p>Siapkan perlengkapan untuk momen pentingmu.</p><a class="text-link" href="#promo-ngebut">Lihat pilihan <i data-lucide="arrow-right"></i></a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="area-populer" class="section">
+    <div class="wrap">
+      <div class="section-heading">
+        <div>
+          <h2>Area Rental Terpopuler</h2>
+          <p>Mulai pencarian dari area yang paling sering dijelajahi.</p>
+        </div>
+        <a class="text-link" href="#promo-ngebut">Lihat Semua <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="location-grid">
+        <a class="location-card" href="#promo-ngebut" data-area="Kota Yogyakarta"><img src="https://images.pexels.com/photos/12910428/pexels-photo-12910428.jpeg" alt="Tugu Yogyakarta" loading="lazy"><div><h3>Yogyakarta</h3><p>Jelajahi rental terdekat →</p></div></a>
+        <a class="location-card" href="#promo-ngebut" data-area="Sleman"><img src="https://images.pexels.com/photos/12255513/pexels-photo-12255513.jpeg" alt="Tugu Yogyakarta malam hari" loading="lazy"><div><h3>Sleman</h3><p>Jelajahi rental terdekat →</p></div></a>
+        <a class="location-card" href="#promo-ngebut" data-area="Bantul"><img src="https://images.pexels.com/photos/15288578/pexels-photo-15288578.jpeg" alt="Suasana Malioboro malam hari" loading="lazy"><div><h3>Bantul</h3><p>Jelajahi rental terdekat →</p></div></a>
+        <a class="location-card" href="#promo-ngebut" data-area="Gunungkidul"><img src="https://images.pexels.com/photos/32023050/pexels-photo-32023050.jpeg" alt="Monumen di Yogyakarta" loading="lazy"><div><h3>Gunungkidul</h3><p>Jelajahi rental terdekat →</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="sekitar-kampus" class="section last-section">
+    <div class="wrap">
+      <div class="section-heading">
+        <div>
+          <h2>Rental Sekitar Kampus</h2>
+          <p>Perlengkapan kreatif dekat tempat kamu belajar.</p>
+        </div>
+        <a class="text-link" href="#promo-ngebut">Jelajahi <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="location-grid">
+        <a class="campus-card" href="#promo-ngebut"><span class="campus-icon"><i data-lucide="graduation-cap"></i></span><span><h3>UGM</h3><p>Cari kamera di sekitar kampus</p></span></a>
+        <a class="campus-card" href="#promo-ngebut"><span class="campus-icon"><i data-lucide="graduation-cap"></i></span><span><h3>UNY</h3><p>Cari kamera di sekitar kampus</p></span></a>
+        <a class="campus-card" href="#promo-ngebut"><span class="campus-icon"><i data-lucide="graduation-cap"></i></span><span><h3>Universitas Alma Ata</h3><p>Cari kamera di sekitar kampus</p></span></a>
+        <a class="campus-card" href="#promo-ngebut"><span class="campus-icon"><i data-lucide="graduation-cap"></i></span><span><h3>UIN Sunan Kalijaga</h3><p>Cari kamera di sekitar kampus</p></span></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- HALAMAN LAIN -->
+<section id="page-detail" class="page wrap section" hidden></section>
+<section id="page-booking" class="page wrap section" hidden></section>
+<section id="page-booking-saya" class="page wrap section" hidden>
+  <div class="section-heading"><div><h2>Booking Saya</h2><p>Riwayat dan status booking milik akunmu.</p></div></div>
+  <div id="daftar-booking"></div>
+</section>
+<section id="page-dasbor" class="page wrap section" hidden>
+  <div class="section-heading"><div><h2>Dasbor Vendor</h2><p>Kelola toko, kamera, dan booking masuk.</p></div></div>
+  <div id="dasbor-isi"></div>
+</section>
+<section id="page-promo" class="page wrap section" hidden>
+  <div class="section-heading"><div><h2>Promo pilihan untukmu</h2><p>Penawaran menarik untuk setiap cerita yang ingin kamu abadikan.</p></div></div>
+  <div class="promo-layout">
+    <article class="promo-card is-current"><div class="promo-content"><span class="promo-kicker">Sewa tanpa ragu</span><h3>Sewa Aman Bisa Refund</h3><p>Lebih nyaman saat rencana berubah.</p></div><img src="https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg" alt="Kamera di atas meja kayu" loading="lazy"></article>
+    <article class="promo-card is-current"><div class="promo-content"><span class="promo-kicker">Harga spesial</span><h3>Promo Ngebut Diskon Sewa Kamera</h3><p>Ambil kesempatan sebelum lewat.</p></div><img src="https://images.pexels.com/photos/19969452/pexels-photo-19969452.jpeg" alt="Kamera Sony mirrorless" loading="lazy"></article>
+    <article class="promo-card is-current"><div class="promo-content"><span class="promo-kicker">Buat sewa pertamamu</span><h3>Voucher Rp35.000</h3><span class="promo-code">MULAISEWA</span><p style="margin-top:10px"><button class="chip" type="button" data-pakai-voucher>Pakai Voucher</button></p></div><img src="https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg" alt="Kamera Fujifilm di tripod" loading="lazy"></article>
+  </div>
+</section>
+<section id="page-tentang" class="page wrap section" hidden>
+  <div class="section-heading"><div><h2>Tentang Kami</h2><p>KeepCam.com, rental kamera multi-vendor di Yogyakarta.</p></div></div>
+  <div class="card">
+    <p>KeepCam.com membantu pelanggan menemukan vendor kamera terdekat di DIY, membandingkan harga dan spesifikasi, lalu booking dalam satu tempat. Vendor dapat mempromosikan kameranya melalui katalog dan dasbor vendor.</p>
+    <h3>Cara sewa</h3>
     <ol>
-      <li>Daftar akun, lalu cari dan bandingkan kamera.</li>
+      <li>Daftar akun, lalu cari dan bandingkan kamera. Belum login tidak bisa booking.</li>
       <li>Booking dan bayar DP manual 50%.</li>
-      <li>Ambil kamera di toko vendor, verifikasi identitas dan pelunasan di tempat.</li>
+      <li>Ambil kamera di toko vendor, verifikasi identitas dan pelunasan di tempat, tanpa upload KTP.</li>
     </ol>
-    <p class="muted">Prototipe proyek mahasiswa. Tidak ada upload KTP; serah terima dilakukan di toko vendor.</p>
-  </section>
+    <p class="muted">Wilayah tahap pertama: Kota Yogyakarta, Sleman, Bantul, Kulon Progo, dan Gunungkidul. Prototipe proyek mahasiswa.</p>
+  </div>
+</section>
 </main>
 
-<footer>
-  <p>KeepCam.com — Sewa kamera di Yogyakarta. Prototipe proyek mahasiswa.</p>
+<footer id="footer" class="site-footer">
+  <div class="wrap">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#" data-nav="beranda" aria-label="keepcam, kembali ke atas"><span class="brand-mark"><i data-lucide="camera"></i></span><span>keepcam</span></a>
+        <p>Temukan dan sewa kamera secara online dengan lebih mudah untuk setiap cerita yang ingin kamu abadikan.</p>
+      </div>
+      <nav class="footer-links" aria-label="Tautan informasi">
+        <a href="#footer">Download App</a>
+        <a href="#" data-nav="tentang">Tentang Kami</a>
+        <a href="#" data-nav="tentang">Pusat Bantuan</a>
+        <a href="#footer">Kebijakan Privasi</a>
+        <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
+        <a href="#" id="nav-booking-saya-footer">Booking Saya</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">© 2026 keepcam. Teman setiap momenmu.</div>
+  </div>
 </footer>
 
-<!-- MODAL AUTH -->
 <div id="modal-auth" class="modal" hidden>
   <div class="modal-box">
     <button class="modal-close" id="auth-close" aria-label="Tutup">&times;</button>
@@ -146,7 +303,7 @@
         <input id="auth-sandi" type="password" required autocomplete="current-password">
       </label>
       <p class="error" id="auth-error"></p>
-      <button class="btn btn-block" type="submit" id="auth-submit">Masuk</button>
+      <button class="primary-btn btn-block" type="submit" id="auth-submit">Masuk</button>
     </form>
     <p class="muted" id="auth-switch"></p>
   </div>

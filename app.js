@@ -2,10 +2,10 @@
 // Aturan utama: sebelum daftar akun atau belum login, tidak bisa melakukan booking.
 
 const KAMERA_BAWAAN = [
-  { id: "r50", jarak: "2,1 km", gambar: "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535114ld.jpg", nama: "Canon EOS R50", harga: 99000, vendor: "Toko Kamera Jogja", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 24.2MP, video 4K", tersedia: true },
-  { id: "a6400", jarak: "1,4 km", gambar: "https://threestonefarm.com/wp-content/uploads/Sony_a6400.jpg", nama: "Sony A6400", harga: 120000, vendor: "Jogja Camera Rental", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.2MP, autofocus cepat", tersedia: true },
-  { id: "xt30", jarak: "2,1 km", gambar: "https://i5.walmartimages.com/seo/Fujifilm-X-Series-X-T30-II-Digital-camera-mirrorless-26-1-MP-APS-C-4K-30-fps-3x-optical-zoom-Fujinon-XF-18-55mm-R-LM-OIS-lens-Wi-Fi-Bluetooth-silver_b6c2f159-7ba4-41d7-ae22-53559ea46d98.441a1b5282d48c2afceec7eaa3091950.jpeg", nama: "Fujifilm X-T30 II", harga: 110000, vendor: "Toko Kamera Jogja", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 26.1MP, film simulation", tersedia: true },
-  { id: "m50", jarak: "5,6 km", gambar: "https://www.minhle.de/wp-content/uploads/2018/08/Canon-EOS-M50-1024x683.jpg", nama: "Canon EOS M50", harga: 85000, vendor: "Sewa Kamera Bantul", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mirrorless APS-C 24.1MP, layar sentuh", tersedia: true },
+  { id: "r50", jarak: "2,1 km", gambar: "https://images.pexels.com/photos/37202132/pexels-photo-37202132.jpeg", hargaCoret: 150000, nama: "Canon EOS R50", harga: 99000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.2MP, video 4K", tersedia: true },
+  { id: "a6400", jarak: "1,4 km", gambar: "https://images.pexels.com/photos/19969452/pexels-photo-19969452.jpeg", hargaCoret: 180000, nama: "Sony A6400", harga: 120000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 24.2MP, autofocus cepat", tersedia: true },
+  { id: "xt30", jarak: "2,1 km", gambar: "https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg", hargaCoret: 160000, nama: "Fujifilm X-T30 II", harga: 110000, vendor: "Toko Kamera Jogja", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mirrorless APS-C 26.1MP, film simulation", tersedia: true },
+  { id: "m50", jarak: "5,6 km", gambar: "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg", hargaCoret: 120000, nama: "Canon EOS M50", harga: 85000, vendor: "Sewa Kamera Bantul", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.1MP, layar sentuh", tersedia: true },
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -40,14 +40,17 @@ function tampilHalaman(nama) {
 // ---------- Auth ----------
 function renderAuthArea() {
   const u = akun();
-  $("#nav-dasbor").hidden = !(u && u.peran === "vendor");
   $("#auth-area").innerHTML = u
-    ? `<span class="badge">${u.nama} (${u.peran})</span> <button class="btn btn-outline" id="btn-keluar">Keluar</button>`
-    : `<button class="btn btn-outline" id="btn-masuk">Masuk</button> <button class="btn" id="btn-daftar">Daftar</button>`;
+    ? `<button class="btn-outline" id="nav-booking-saya" type="button">Booking Saya</button>
+       ${u.peran === "vendor" ? '<button class="btn-outline" id="nav-dasbor" type="button">Dasbor Vendor</button>' : ""}
+       <span class="badge-umum">${u.nama}</span>
+       <button class="login-btn" id="btn-keluar" type="button">Keluar</button>`
+    : `<button class="login-btn" id="btn-masuk" type="button">Masuk</button>`;
   const keluar = $("#btn-keluar");
   if (keluar) keluar.onclick = () => { sesi = null; simpan("keepcam_sesi", null); renderAuthArea(); tampilHalaman("beranda"); toast("Sampai jumpa!"); };
   const masuk = $("#btn-masuk"); if (masuk) masuk.onclick = () => bukaAuth("masuk");
-  const daftar = $("#btn-daftar"); if (daftar) daftar.onclick = () => bukaAuth("daftar");
+  const bs = $("#nav-booking-saya"); if (bs) bs.onclick = () => wajibLogin(bukaBookingSaya);
+  const db = $("#nav-dasbor"); if (db) db.onclick = () => bukaDasbor();
 }
 
 function bukaAuth(mode, pesan = "") {
@@ -111,32 +114,33 @@ function mintaBooking(id) {
 }
 
 // ---------- Katalog ----------
+let filterKota = "Semua";
 function renderKatalog() {
-  const q = $("#search").value.toLowerCase();
-  const wilayah = $("#filter-wilayah").value;
-  const urut = $("#filter-urut").value;
+  const q = ($("#search-input")?.value || "").toLowerCase();
   let daftar = semuaKamera().filter((k) =>
-    k.nama.toLowerCase().includes(q) && (!wilayah || k.wilayah === wilayah));
-  if (urut === "murah") daftar.sort((a, b) => a.harga - b.harga);
-  if (urut === "mahal") daftar.sort((a, b) => b.harga - a.harga);
-
+    (k.nama + " " + k.vendor + " " + k.wilayah).toLowerCase().includes(q) &&
+    (filterKota === "Semua" || k.wilayah === filterKota));
   $("#katalog").innerHTML = daftar.map((k) => `
-    <article class="card kamera">
-      <div class="foto">${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : "📷"}</div>
-      <div class="isi">
+    <article class="listing-card ${filterKota !== "Semua" ? "city-match" : ""}">
+      <div class="card-image">
+        ${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : ""}
+        <span class="badge">PROMO NGEBUT</span>
+      </div>
+      <div class="listing-body">
         <h3>${k.nama}</h3>
-        <p class="vendor">🏪 ${k.vendor}</p>
-        <p class="jarak">📍 ${k.wilayah}${k.jarak ? " · " + k.jarak + " dari kamu" : ""}</p>
-        <p class="harga">${rupiah(k.harga)}<span>/hari</span></p>
-        <p style="margin:0">${k.tersedia ? '<span class="badge">● Tersedia</span>' : '<span class="badge umum">Tidak tersedia</span>'}</p>
+        <span class="location-line">📍 ${k.wilayah}${k.jarak ? " · " + k.jarak : ""} · ${k.vendor}</span>
+        <div class="facilities"><span>Lensa kit</span><span>Baterai</span><span>Memori</span><span>Tripod</span></div>
+        <div class="price-line">
+          ${k.hargaCoret ? `<div class="old-price">${rupiah(k.hargaCoret)}</div>` : ""}
+          <div class="new-price">${rupiah(k.harga)} <small>per hari</small></div>
+        </div>
         <label class="banding-label"><input type="checkbox" data-banding="${k.id}" ${banding.has(k.id) ? "checked" : ""}> Bandingkan</label>
         <div class="btn-row">
-          <button class="btn btn-outline" data-detail="${k.id}">Detail</button>
-          <button class="btn" data-booking="${k.id}">Booking</button>
+          <button class="detail-link" type="button" data-detail="${k.id}">Lihat Detail</button>
+          <button class="primary-btn" type="button" data-booking="${k.id}">Booking</button>
         </div>
       </div>
     </article>`).join("") || "<p>Tidak ada kamera yang cocok.</p>";
-
   document.querySelectorAll("[data-detail]").forEach((b) => (b.onclick = () => bukaDetail(b.dataset.detail)));
   document.querySelectorAll("[data-booking]").forEach((b) => (b.onclick = () => mintaBooking(b.dataset.booking)));
   document.querySelectorAll("[data-banding]").forEach((c) => (c.onchange = () => {
@@ -180,8 +184,7 @@ function renderBanding() {
   document.querySelectorAll("#bandingkan [data-booking]").forEach((b) => (b.onclick = () => mintaBooking(b.dataset.booking)));
 }
 
-["search", "filter-wilayah", "filter-urut"].forEach((id) =>
-  document.getElementById(id).addEventListener("input", renderKatalog));
+
 
 // ---------- Detail ----------
 function bukaDetail(id) {
@@ -350,15 +353,70 @@ function bukaDasbor() {
 // ---------- Navigasi ----------
 document.querySelectorAll("[data-nav]").forEach((a) => (a.onclick = (e) => {
   e.preventDefault(); tampilHalaman(a.dataset.nav);
+  if (a.dataset.scroll) document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: "smooth" });
 }));
-$("#nav-booking-saya").onclick = (e) => { e.preventDefault(); wajibLogin(bukaBookingSaya); };
-$("#nav-dasbor").onclick = (e) => { e.preventDefault(); if (akun()?.peran === "vendor") bukaDasbor(); };
+const bsMobile = $("#nav-booking-saya-mobile");
+if (bsMobile) bsMobile.onclick = (e) => { e.preventDefault(); wajibLogin(bukaBookingSaya); };
+const bsFooter = $("#nav-booking-saya-footer");
+if (bsFooter) bsFooter.onclick = (e) => { e.preventDefault(); wajibLogin(bukaBookingSaya); };
 document.querySelectorAll("[data-pakai-voucher]").forEach((b) => (b.onclick = () =>
   wajibLogin(() => toast("Voucher MULAISEWA siap dipakai saat booking."))));
 
-$("#btn-cari").onclick = () => {
-  renderKatalog();
-  document.getElementById("katalog").scrollIntoView({ behavior: "smooth" });
+// Menu seluler, kategori, kota, area, promo, pencarian (dari desain Canva)
+const menuButton = $("#menu-button"), mobileNav = $("#mobile-navigation");
+menuButton.onclick = () => {
+  const open = mobileNav.classList.toggle("open");
+  menuButton.setAttribute("aria-expanded", String(open));
 };
+mobileNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => mobileNav.classList.remove("open")));
+document.querySelectorAll(".category-chip").forEach((chip) => chip.onclick = () => {
+  document.querySelectorAll(".category-chip").forEach((c) => { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
+  chip.classList.add("active"); chip.setAttribute("aria-pressed", "true");
+  $("#search-message").textContent = "Kategori " + chip.textContent.trim() + " dipilih.";
+});
+document.querySelectorAll(".city-chip").forEach((chip) => chip.onclick = () => {
+  document.querySelectorAll(".city-chip").forEach((c) => { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
+  chip.classList.add("active"); chip.setAttribute("aria-pressed", "true");
+  filterKota = chip.textContent.trim();
+  renderKatalog();
+});
+document.querySelectorAll("[data-area]").forEach((a) => a.addEventListener("click", () => {
+  filterKota = a.dataset.area;
+  document.querySelectorAll(".city-chip").forEach((c) => c.classList.toggle("active", c.textContent.trim() === filterKota));
+  renderKatalog();
+}));
+const promoCards = [...document.querySelectorAll("#promo-cards .promo-card")];
+const dots = [...document.querySelectorAll(".dot")];
+let currentPromo = 0;
+function showPromo(index) {
+  currentPromo = (index + promoCards.length) % promoCards.length;
+  promoCards.forEach((card, i) => card.classList.toggle("is-current", i === currentPromo));
+  dots.forEach((dot, i) => dot.classList.toggle("active", i === currentPromo));
+  if (innerWidth > 760) promoCards.forEach((card, i) => card.style.order = (i - currentPromo + promoCards.length) % promoCards.length);
+}
+$("#promo-prev").onclick = () => showPromo(currentPromo - 1);
+$("#promo-next").onclick = () => showPromo(currentPromo + 1);
+dots.forEach((dot, i) => dot.onclick = () => showPromo(i));
+$("#search-form").onsubmit = (e) => {
+  e.preventDefault();
+  renderKatalog();
+  const jumlah = document.querySelectorAll("#katalog .listing-card").length;
+  $("#search-message").textContent = jumlah
+    ? jumlah + " pilihan sesuai pencarianmu ditampilkan di Promo Ngebut."
+    : "Belum ada pilihan yang cocok. Coba nama kamera atau lokasi lainnya.";
+  document.getElementById("promo-ngebut").scrollIntoView({ behavior: "smooth" });
+};
+$("#search-input").addEventListener("input", renderKatalog);
+const bukaDaftarVendor = () => {
+  if (akun()?.peran === "vendor") { bukaDasbor(); return; }
+  bukaAuth("daftar", "Daftarkan toko anda di KeepCam untuk mempromosikan kamera.");
+  $("#auth-peran").value = "vendor";
+  $("#field-toko").hidden = false;
+};
+$("#btn-daftar-toko").onclick = bukaDaftarVendor;
+$("#nav-promosi").onclick = (e) => { e.preventDefault(); bukaDaftarVendor(); };
+$("#nav-promosi-mobile").onclick = (e) => { e.preventDefault(); bukaDaftarVendor(); };
+if (window.lucide) lucide.createIcons();
+
 renderAuthArea();
 renderKatalog();
