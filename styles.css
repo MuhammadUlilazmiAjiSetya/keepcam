@@ -240,3 +240,16 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 .hasil-foto.kecil{height:190px}
 @media(max-width:1050px){.unggulan-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.banner-unggulan{grid-template-columns:1fr}.banner-isi{padding:28px}.banner-diskon strong{font-size:44px}.unggulan-grid{grid-template-columns:1fr}}
+/* Kartu grid ringkas dan konsisten */
+.unggulan-grid .hasil-foto.kecil{height:150px}
+.unggulan-grid .hasil-isi{padding-top:11px}
+.unggulan-grid .hasil-isi h3{font-size:15px;line-height:1.35;min-height:41px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.unggulan-grid .hasil-area{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unggulan-grid .hasil-isi .muted{font-size:12.5px;line-height:1.45;min-height:36px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.unggulan-grid .hasil-harga{font-size:17px}
+.unggulan-grid .hasil-harga small{font-size:12px}
+.unggulan-grid .diskon{font-size:13px}
+.unggulan-grid .btn-row .detail-link,.unggulan-grid .btn-row .primary-btn{padding:8px;font-size:12px}
+.unggulan-grid .hasil-badge{margin-bottom:7px}
