@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-<link rel="stylesheet" href="styles.css?v=1797013820">
+<link rel="stylesheet" href="styles.css?v=1797014369">
 </head>
 <body>
 <div class="topbar">
@@ -442,6 +442,54 @@
   </div>
 </section>
 
+<!-- PENDAFTARAN VENDOR -->
+<section id="page-daftar-vendor" class="page section" hidden>
+  <div class="wrap wizard-wrap">
+    <p class="breadcrumb"><a href="#" data-nav="beranda">Home</a> <span>›</span> <strong>Daftar Vendor</strong></p>
+    <h1>Daftarkan Toko Anda di KeepCam</h1>
+    <p class="muted">Promosikan kamera, lensa, dan aksesori toko kamu ke pelanggan di DIY. Lengkapi langkah berikut ini.</p>
+    <ol class="wizard-langkah" id="wizard-langkah">
+      <li class="aktif"><span>1</span> Akun</li>
+      <li><span>2</span> Data Toko</li>
+      <li><span>3</span> Verifikasi</li>
+      <li><span>4</span> Selesai</li>
+    </ol>
+    <form id="form-wizard-vendor" class="card wizard-kartu" novalidate>
+      <div class="wizard-tahap" data-tahap="1">
+        <h2>Langkah 1: Akun Vendor</h2>
+        <label>Nama pemilik <input id="wv-nama" required placeholder="Nama lengkap kamu"></label>
+        <label>Email <input id="wv-email" type="email" required placeholder="email@toko.com"></label>
+        <label>Kata sandi <input id="wv-sandi" type="password" required placeholder="Buat kata sandi"></label>
+        <label>Nama toko <input id="wv-toko" required placeholder="mis. Toko Kamera Jogja"></label>
+      </div>
+      <div class="wizard-tahap" data-tahap="2" hidden>
+        <h2>Langkah 2: Data Toko</h2>
+        <label>Alamat toko <input id="wv-alamat" required placeholder="mis. Jl. Malioboro No. 10"></label>
+        <label>Wilayah <select id="wv-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
+        <label>Nomor kontak / WhatsApp <input id="wv-kontak" required placeholder="mis. 081234567890"></label>
+        <label>Jam operasional <input id="wv-jam" placeholder="mis. 08.00-21.00 WIB"></label>
+        <label>Deskripsi toko <textarea id="wv-deskripsi" rows="3" placeholder="Ceritakan toko dan unit yang kamu sewakan"></textarea></label>
+      </div>
+      <div class="wizard-tahap" data-tahap="3" hidden>
+        <h2>Langkah 3: Verifikasi</h2>
+        <div id="wv-ringkasan" class="wizard-ringkasan"></div>
+        <p class="muted">KeepCam tidak meminta upload KTP, KTM, atau paspor. Verifikasi identitas dan serah terima unit dilakukan langsung di toko kamu.</p>
+        <label class="wizard-setuju"><input type="checkbox" id="wv-setuju"> Saya menyetujui Syarat dan Ketentuan Layanan untuk Vendor KeepCam.</label>
+      </div>
+      <div class="wizard-tahap" data-tahap="4" hidden>
+        <h2>🎉 Toko kamu terdaftar!</h2>
+        <p id="wv-selesai"></p>
+        <p>Langkah berikutnya: tambahkan kamera, lensa, dan aksesori pertamamu di Dasbor Vendor, lalu promosikan lewat Promo Ngebut.</p>
+      </div>
+      <p class="error" id="wv-error"></p>
+      <div class="btn-row wizard-tombol">
+        <button class="btn btn-outline" id="wv-kembali" type="button" hidden>Kembali</button>
+        <button class="btn" id="wv-lanjut" type="submit">Lanjut</button>
+      </div>
+    </form>
+  </div>
+</section>
+
 <!-- HALAMAN LAIN -->
 <section id="page-detail" class="page wrap section" hidden></section>
 <section id="page-booking" class="page wrap section" hidden></section>
@@ -544,6 +592,6 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797013820"></script>
+<script src="app.js?v=1797014369"></script>
 </body>
 </html>

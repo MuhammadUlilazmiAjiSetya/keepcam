@@ -834,9 +834,58 @@ $("#search-form").onsubmit = (e) => {
   bukaHasilCari();
 };
 $("#search-input").addEventListener("input", renderKatalog);
+let tahapWizard = 1;
+function tampilTahapWizard(tahap) {
+  tahapWizard = tahap;
+  document.querySelectorAll(".wizard-tahap").forEach((el) =>
+    el.hidden = Number(el.dataset.tahap) !== tahap);
+  document.querySelectorAll("#wizard-langkah li").forEach((li, i) =>
+    li.classList.toggle("aktif", i + 1 <= tahap));
+  $("#wv-kembali").hidden = tahap === 1 || tahap === 4;
+  $("#wv-lanjut").textContent = tahap === 3 ? "Daftarkan Toko" : tahap === 4 ? "Ke Dasbor Vendor" : "Lanjut";
+  $("#wv-error").textContent = "";
+  if (tahap === 3) {
+    $("#wv-ringkasan").innerHTML =
+      `<p><strong>${$("#wv-toko").value}</strong> · ${$("#wv-nama").value}</p>
+       <p>${$("#wv-alamat").value}, ${$("#wv-wilayah").value}</p>
+       <p>${$("#wv-email").value} · ${$("#wv-kontak").value}${$("#wv-jam").value ? " · " + $("#wv-jam").value : ""}</p>
+       ${$("#wv-deskripsi").value ? `<p>${$("#wv-deskripsi").value}</p>` : ""}`;
+  }
+  window.scrollTo(0, 0);
+}
 const bukaDaftarVendor = () => {
   if (akun()?.peran === "vendor") { bukaDasbor(); return; }
-  bukaAuth("daftar", "Daftarkan toko anda di KeepCam untuk mempromosikan kamera.", "vendor");
+  tampilTahapWizard(1);
+  tampilHalaman("daftar-vendor");
+};
+$("#wv-kembali").onclick = () => tampilTahapWizard(Math.max(1, tahapWizard - 1));
+$("#form-wizard-vendor").onsubmit = (e) => {
+  e.preventDefault();
+  const wajib = tahapWizard === 1 ? ["wv-nama", "wv-email", "wv-sandi", "wv-toko"]
+    : tahapWizard === 2 ? ["wv-alamat", "wv-kontak"] : [];
+  const kosong = wajib.find((id) => !document.getElementById(id).value.trim());
+  if (kosong) { $("#wv-error").textContent = "Lengkapi dulu kolom yang wajib diisi."; document.getElementById(kosong).focus(); return; }
+  if (tahapWizard === 1 && pengguna.some((u) => u.email === $("#wv-email").value.trim().toLowerCase())) {
+    $("#wv-error").textContent = "Email sudah terdaftar, silakan masuk sebagai Vendor."; return;
+  }
+  if (tahapWizard < 3) { tampilTahapWizard(tahapWizard + 1); return; }
+  if (tahapWizard === 3) {
+    if (!$("#wv-setuju").checked) { $("#wv-error").textContent = "Centang persetujuan syarat dan ketentuan dulu ya."; return; }
+    const email = $("#wv-email").value.trim().toLowerCase();
+    pengguna.push({
+      nama: $("#wv-nama").value.trim(), email, sandi: $("#wv-sandi").value,
+      peran: "vendor", toko: $("#wv-toko").value.trim(),
+      alamat: $("#wv-alamat").value.trim(), wilayah: $("#wv-wilayah").value,
+      kontak: $("#wv-kontak").value.trim(), jam: $("#wv-jam").value.trim(),
+      deskripsi: $("#wv-deskripsi").value.trim(), statusVerifikasi: "Terverifikasi",
+    });
+    simpan("keepcam_pengguna", pengguna);
+    sesi = email; simpan("keepcam_sesi", sesi); renderAuthArea();
+    $("#wv-selesai").textContent = `Selamat, ${$("#wv-toko").value.trim()} di ${$("#wv-wilayah").value} sudah terdaftar sebagai vendor KeepCam dan kamu sudah login.`;
+    tampilTahapWizard(4);
+    return;
+  }
+  bukaDasbor();
 };
 $("#btn-daftar-toko").onclick = bukaDaftarVendor;
 $("#nav-promosi").onclick = (e) => { e.preventDefault(); bukaDaftarVendor(); };
