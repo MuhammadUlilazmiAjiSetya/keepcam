@@ -58,7 +58,7 @@ function bukaAuth(mode, pesan = "") {
   $("#auth-error").textContent = "";
   $("#field-nama").hidden = mode !== "daftar";
   $("#field-peran").hidden = mode !== "daftar";
-  $("#field-toko").hidden = mode !== "daftar";
+  $("#field-toko").hidden = mode !== "daftar" || $("#auth-peran").value !== "vendor";
   $("#auth-switch").innerHTML = mode === "daftar"
     ? `Sudah punya akun? <a href="#" id="ke-masuk">Masuk</a>`
     : `Belum punya akun? <a href="#" id="ke-daftar">Daftar</a>`;
@@ -67,6 +67,9 @@ function bukaAuth(mode, pesan = "") {
   const keDaftar = $("#ke-daftar"); if (keDaftar) keDaftar.onclick = (e) => { e.preventDefault(); bukaAuth("daftar", pesan); };
 }
 
+$("#auth-peran").onchange = () => {
+  $("#field-toko").hidden = modeAuth !== "daftar" || $("#auth-peran").value !== "vendor";
+};
 $("#auth-close").onclick = () => ($("#modal-auth").hidden = true);
 
 $("#form-auth").onsubmit = (e) => {
