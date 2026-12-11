@@ -418,6 +418,47 @@ gambarCountdown();
 setInterval(gambarCountdown, 1000);
 $("#btn-peta").onclick = () => toast("Peta lokasi vendor ada di halaman Detail tiap kamera.");
 
+// ---------- Halaman Promo Ngebut ala Singgahsini ----------
+let filterUnggulan = "semua";
+function renderUnggulan() {
+  let daftar = semuaKamera().filter((k) => k.hargaCoret);
+  if (filterUnggulan === "harga") daftar = [...daftar].sort((a, b) => a.harga - b.harga);
+  if (filterUnggulan === "rekomendasi") daftar = [...daftar].sort((a, b) => (b.hargaCoret - b.harga) - (a.hargaCoret - a.harga));
+  $("#unggulan-grid").innerHTML = daftar.map((k) => `
+    <article class="hasil-kartu">
+      <div class="hasil-foto kecil">
+        ${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : ""}
+        <span class="dilihat">⚡ Promo Ngebut</span>
+      </div>
+      <div class="hasil-isi">
+        <p class="hasil-badge"><span class="badge-umum">${k.tersedia ? "Tersedia" : "Tidak tersedia"}</span>
+          <span class="rating">★ 4.9</span></p>
+        <h3>${k.nama} ${k.vendor}</h3>
+        <p class="hasil-area">${k.wilayah}</p>
+        <p class="muted">${k.spek} · Lensa kit · Baterai · Memori</p>
+        <p class="diskon">⚡ Diskon ${rupiah(k.hargaCoret - k.harga)} <span class="old-price">${rupiah(k.hargaCoret)}</span></p>
+        <p class="hasil-harga">${rupiah(k.harga)} <small>(per hari)</small></p>
+        <div class="btn-row">
+          <button class="detail-link" type="button" data-detail="${k.id}">Lihat Detail</button>
+          <button class="primary-btn" type="button" data-booking="${k.id}">Booking</button>
+        </div>
+      </div>
+    </article>`).join("");
+  document.querySelectorAll("#unggulan-grid [data-detail]").forEach((b) => (b.onclick = () => bukaDetail(b.dataset.detail)));
+  document.querySelectorAll("#unggulan-grid [data-booking]").forEach((b) => (b.onclick = () => mintaBooking(b.dataset.booking)));
+}
+function bukaUnggulan() {
+  tampilHalaman("unggulan");
+  renderUnggulan();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-filter-unggulan]").forEach((chip) => chip.onclick = () => {
+  document.querySelectorAll("[data-filter-unggulan]").forEach((c) => c.classList.remove("active"));
+  chip.classList.add("active");
+  filterUnggulan = chip.dataset.filterUnggulan;
+  renderUnggulan();
+});
+
 // ---------- Navigasi ----------
 document.querySelectorAll("[data-nav]").forEach((a) => (a.onclick = (e) => {
   e.preventDefault(); tampilHalaman(a.dataset.nav);
@@ -537,8 +578,9 @@ document.querySelectorAll("[data-menu]").forEach((a) => a.onclick = (e) => {
     "lensa": "promo-ngebut",
     "paket-konten": "kamera-baru"
   }[a.dataset.menu];
-  if (a.dataset.menu === "kamera" || a.dataset.menu === "promo-ngebut") {
-    filterCari = a.dataset.menu === "promo-ngebut" ? "promo" : "semua";
+  if (a.dataset.menu === "promo-ngebut") { bukaUnggulan(); return; }
+  if (a.dataset.menu === "kamera") {
+    filterCari = "semua";
     bukaHasilCari();
     return;
   }
