@@ -311,3 +311,4 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 .avatar i{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#e23b3b;border:2px solid #fff}
 .nav-login{gap:30px}
 @media(max-width:760px){.modal-box{padding:26px 22px}.nav-login{display:none}}
+.nav-login{flex:none;justify-content:flex-end}
