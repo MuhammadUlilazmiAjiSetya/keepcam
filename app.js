@@ -557,6 +557,51 @@ document.querySelectorAll("[data-filter-unggulan]").forEach((chip) => chip.oncli
   renderUnggulan();
 });
 
+// ---------- Pusat Bantuan ----------
+const BANTUAN = [
+  { tab: "pelanggan", ikon: "📷", kategori: "Produk dan Fitur untuk Pelanggan", tanya: "Kenapa saya tidak bisa booking kamera?", jawab: "Booking hanya untuk yang sudah daftar dan login. Klik Masuk, daftar sebagai Pelanggan, lalu booking kamera yang kamu pilih. Setelah login kamu kembali ke form booking kamera itu." },
+  { tab: "umum", ikon: "🛡️", kategori: "Kebijakan dan Panduan", tanya: "Kebijakan Privasi KeepCam", jawab: "KeepCam tidak menyimpan KTP, KTM, atau paspor. Verifikasi identitas, pelunasan, serah terima, dan pengembalian dilakukan langsung di toko vendor." },
+  { tab: "pelanggan", ikon: "👤", kategori: "Akun Pelanggan", tanya: "Saya lupa kata sandi akun pelanggan, apa yang harus saya lakukan?", jawab: "Hubungi vendor atau admin KeepCam dengan email yang terdaftar untuk dibantu mengatur ulang kata sandi. Jangan bagikan kata sandimu ke siapa pun." },
+  { tab: "vendor", ikon: "👤", kategori: "Akun Vendor", tanya: "Saya lupa kata sandi akun vendor, apa yang harus saya lakukan?", jawab: "Hubungi admin KeepCam dengan email dan nama toko yang terdaftar untuk dibantu mengatur ulang kata sandi akun vendor kamu." },
+  { tab: "umum", ikon: "📖", kategori: "Panduan Keamanan", tanya: "Bagaimana agar transaksi saya aman di KeepCam?", jawab: "Bayar DP manual 50% hanya ke rekening vendor yang tertera, simpan bukti transfer, dan tunggu vendor mengonfirmasi DP di dasbor. Serah terima kamera di toko vendor." },
+  { tab: "umum", ikon: "📄", kategori: "Syarat dan Ketentuan", tanya: "Syarat dan Ketentuan Umum", jawab: "Wilayah tahap pertama DIY: Kota Yogyakarta, Sleman, Bantul, Kulon Progo, dan Gunungkidul. Voucher MULAISEWA memotong Rp35.000. Pembatalan dan refund mengikuti ketentuan vendor, termasuk promo Sewa Aman Bisa Refund." },
+  { tab: "vendor", ikon: "🏪", kategori: "Produk dan Fitur untuk Vendor", tanya: "Bagaimana cara menambahkan kamera dan lensa di dasbor?", jawab: "Login sebagai Vendor, buka Dasbor Vendor, lalu isi form Tambah kamera atau Tambah lensa / aksesori. Barang langsung tampil di katalog dan halaman Lensa & Aksesori." },
+  { tab: "pelanggan", ikon: "🎟️", kategori: "Promo untuk Pelanggan", tanya: "Bagaimana cara memakai voucher MULAISEWA?", jawab: "Saat booking, isi kode voucher MULAISEWA untuk potongan Rp35.000. Kamu harus login dulu sebelum booking dan memakai voucher." }
+];
+let tabBantuan = "semua";
+function renderBantuan() {
+  const q = ($("#cari-bantuan")?.value || "").toLowerCase();
+  const daftar = BANTUAN.filter((b) =>
+    (tabBantuan === "semua" || b.tab === tabBantuan) &&
+    (b.kategori + " " + b.tanya + " " + b.jawab).toLowerCase().includes(q));
+  $("#bantuan-grid").innerHTML = daftar.map((b, i) => `
+    <article class="bantuan-item">
+      <span class="bantuan-ikon">${b.ikon}</span>
+      <div>
+        <p class="bantuan-kategori-teks">${b.kategori}</p>
+        <h3>${b.tanya}</h3>
+        <p class="bantuan-jawab" id="jawab-${i}" hidden>${b.jawab}</p>
+        <button class="bantuan-selengkapnya" type="button" data-jawab="${i}">Selengkapnya</button>
+      </div>
+    </article>`).join("") || "<p>Tidak ada bantuan yang cocok. Coba kata lain.</p>";
+  document.querySelectorAll("[data-jawab]").forEach((btn) => btn.onclick = () => {
+    const el = document.getElementById("jawab-" + btn.dataset.jawab);
+    el.hidden = !el.hidden;
+    btn.textContent = el.hidden ? "Selengkapnya" : "Tutup";
+  });
+}
+document.querySelectorAll("[data-tab-bantuan]").forEach((el) => el.onclick = (e) => {
+  e.preventDefault();
+  tabBantuan = el.dataset.tabBantuan;
+  document.querySelectorAll(".bantuan-tabs [data-tab-bantuan]").forEach((c) =>
+    c.classList.toggle("active", c.dataset.tabBantuan === tabBantuan));
+  renderBantuan();
+  document.querySelector(".bantuan-judul2")?.scrollIntoView({ behavior: "smooth" });
+});
+$("#form-bantuan").onsubmit = (e) => { e.preventDefault(); renderBantuan(); };
+$("#cari-bantuan").addEventListener("input", renderBantuan);
+renderBantuan();
+
 // ---------- Navigasi ----------
 document.querySelectorAll("[data-nav]").forEach((a) => (a.onclick = (e) => {
   e.preventDefault(); tampilHalaman(a.dataset.nav);

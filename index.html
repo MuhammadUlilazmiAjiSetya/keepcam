@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-<link rel="stylesheet" href="styles.css?v=1797011250">
+<link rel="stylesheet" href="styles.css?v=1797011523">
 </head>
 <body>
 <div class="topbar">
@@ -35,7 +35,7 @@
           <a href="#" data-menu="paket-konten">🎬 Paket Konten Kreator</a>
         </span>
       </span>
-      <a href="#" data-nav="tentang">Pusat Bantuan</a>
+      <a href="#" data-nav="bantuan">Pusat Bantuan</a>
       <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
     </nav>
     <div id="auth-area"></div>
@@ -46,7 +46,7 @@
     <a href="#" data-nav="beranda" data-scroll="promo-ngebut">Sewa Kamera</a>
     <a href="#" id="nav-promosi-mobile">Promosikan Iklan Anda</a>
     <a href="#" data-nav="beranda">Cari Apa?</a>
-    <a href="#" data-nav="tentang">Pusat Bantuan</a>
+    <a href="#" data-nav="bantuan">Pusat Bantuan</a>
     <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
     <a href="#" id="nav-booking-saya-mobile">Booking Saya</a>
   </nav>
@@ -315,6 +315,37 @@
   </div>
 </section>
 
+<!-- PUSAT BANTUAN -->
+<section id="page-bantuan" class="page section" hidden>
+  <div class="wrap">
+    <div class="bantuan-tabs">
+      <button class="chip active" type="button" data-tab-bantuan="semua">Semua</button>
+      <button class="chip" type="button" data-tab-bantuan="pelanggan">Pelanggan</button>
+      <button class="chip" type="button" data-tab-bantuan="vendor">Vendor</button>
+      <button class="chip" type="button" data-tab-bantuan="umum">Info Umum</button>
+    </div>
+    <h1 class="bantuan-judul">Hai, ada yang bisa dibantu?</h1>
+    <form id="form-bantuan" class="search-bar" role="search">
+      <span aria-hidden="true">🔍</span>
+      <input id="cari-bantuan" type="search" placeholder="Masukkan kata pencarian di sini">
+      <button class="primary-btn" type="submit">Cari</button>
+    </form>
+    <p class="bantuan-sub">Anda bisa telusuri kategori informasi sesuai tipe akun berikut ini:</p>
+    <div class="bantuan-kategori">
+      <a href="#" data-tab-bantuan="pelanggan" class="bantuan-kartu">
+        <img src="https://images.pexels.com/photos/37202132/pexels-photo-37202132.jpeg" alt="Pelanggan KeepCam" loading="lazy">
+        <h3>Pelanggan Kamera</h3>
+      </a>
+      <a href="#" data-tab-bantuan="vendor" class="bantuan-kartu">
+        <img src="https://images.pexels.com/photos/31006900/pexels-photo-31006900.jpeg" alt="Vendor KeepCam" loading="lazy">
+        <h3>Vendor Kamera</h3>
+      </a>
+    </div>
+    <h2 class="bantuan-judul2">Paling Sering Dicari</h2>
+    <div class="bantuan-grid" id="bantuan-grid"></div>
+  </div>
+</section>
+
 <!-- HALAMAN LAIN -->
 <section id="page-detail" class="page wrap section" hidden></section>
 <section id="page-booking" class="page wrap section" hidden></section>
@@ -359,7 +390,7 @@
       <nav class="footer-links" aria-label="Tautan informasi">
         <a href="#footer">Download App</a>
         <a href="#" data-nav="tentang">Tentang Kami</a>
-        <a href="#" data-nav="tentang">Pusat Bantuan</a>
+        <a href="#" data-nav="bantuan">Pusat Bantuan</a>
         <a href="#footer">Kebijakan Privasi</a>
         <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
         <a href="#" id="nav-booking-saya-footer">Booking Saya</a>
@@ -401,6 +432,6 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797011250"></script>
+<script src="app.js?v=1797011523"></script>
 </body>
 </html>
