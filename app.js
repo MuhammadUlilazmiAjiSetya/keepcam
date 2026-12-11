@@ -323,7 +323,8 @@ function bukaDasbor() {
   const bookingMasuk = bookings.filter((b) => b.vendor === u.toko);
   $("#dasbor-isi").innerHTML = `
     <div class="grid grid-3">
-      <article class="card"><h3>${u.toko}</h3><p class="muted">Toko kamu</p></article>
+      <article class="card"><h3>${u.toko}</h3><p class="muted">Toko kamu · Paket ${u.paket || "Gratis"}</p>
+      <button class="btn btn-outline" id="dasbor-harga" type="button">Lihat Harga Promosi</button></article>
       <article class="card"><h3>${kameraSaya.length}</h3><p class="muted">Kamera kamu di katalog</p></article>
       <article class="card"><h3>${aksesoriSaya.length}</h3><p class="muted">Lensa &amp; aksesori kamu</p></article>
       <article class="card"><h3>${bookingMasuk.length}</h3><p class="muted">Booking masuk</p></article>
@@ -372,6 +373,7 @@ function bukaDasbor() {
       <button class="btn" type="submit">Tambah ke Lensa &amp; Aksesori</button>
     </form>`;
   tampilHalaman("dasbor");
+  const dh = $("#dasbor-harga"); if (dh) dh.onclick = () => tampilHalaman("harga-vendor");
 
   document.querySelectorAll("[data-konfirmasi]").forEach((b) => (b.onclick = () => {
     bookings.find((x) => x.id === b.dataset.konfirmasi).status = "DP terkonfirmasi";
@@ -722,6 +724,16 @@ $("#profil-logout").onclick = (e) => {
   e.preventDefault(); sesi = null; simpan("keepcam_sesi", null);
   renderAuthArea(); tampilHalaman("beranda"); toast("Kamu sudah logout. Sampai jumpa!");
 };
+
+document.querySelectorAll("[data-paket]").forEach((b) => b.onclick = () => {
+  const paket = b.dataset.paket;
+  if (akun()?.peran === "vendor") {
+    akun().paket = paket; simpan("keepcam_pengguna", pengguna);
+    toast("Paket " + paket + " aktif untuk toko kamu.");
+    bukaDasbor();
+  } else if (paket === "Gratis") bukaDaftarVendor();
+  else { toast("Daftar sebagai vendor dulu, lalu pilih paket " + paket + "."); bukaDaftarVendor(); }
+});
 
 // ---------- Nav setelah login ala Mamikos ----------
 $("#nav-favorit").onclick = (e) => { e.preventDefault(); toast("Favorit: kamera yang kamu bandingkan ada di katalog. Centang Bandingkan untuk menyimpannya di sini."); tampilHalaman("beranda"); };
