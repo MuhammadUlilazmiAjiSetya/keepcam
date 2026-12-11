@@ -341,3 +341,5 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 .profil-rekomendasi{font-size:24px;margin:44px 0 22px}
 .voucher-kode{background:#6d28d9;color:#fff;display:inline-block;padding:12px 20px;border-radius:10px}
 @media(max-width:900px){.profil-layout{grid-template-columns:1fr}.profil-panel{padding:24px}}
+.avatar{border:0;cursor:pointer}
+.dropdown-avatar{right:0;left:auto;min-width:180px}

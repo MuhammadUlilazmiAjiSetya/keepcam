@@ -46,11 +46,20 @@ function renderAuthArea() {
   if (u) {
     navLogin.hidden = false;
     if (navTamu) navTamu.querySelectorAll(":scope > a").forEach((a) => a.hidden = true);
-    $("#auth-area").innerHTML = `<span class="avatar" title="${u.nama}">${(u.nama || u.email).trim().charAt(0).toUpperCase()}<i></i></span>
-      <button class="login-btn" id="btn-logout" type="button">Logout</button>`;
-    document.querySelector(".avatar").onclick = () => bukaProfil();
-    document.querySelector(".avatar").style.cursor = "pointer";
-    $("#btn-logout").onclick = () => {
+    $("#auth-area").innerHTML = `
+      <span class="dropdown">
+        <button class="avatar" id="avatar-profil" type="button" title="${u.nama}" aria-haspopup="true" aria-expanded="false">${(u.nama || u.email).trim().charAt(0).toUpperCase()}<i></i></button>
+        <span class="dropdown-isi dropdown-avatar" id="dropdown-avatar">
+          <a href="#" id="avatar-ke-profil">Profil</a>
+          <a href="#" id="avatar-logout">Logout</a>
+        </span>
+      </span>`;
+    const dropdownAvatar = $("#dropdown-avatar");
+    $("#avatar-profil").onclick = (e) => { e.stopPropagation(); dropdownAvatar.classList.toggle("buka"); };
+    document.addEventListener("click", () => dropdownAvatar.classList.remove("buka"));
+    $("#avatar-ke-profil").onclick = (e) => { e.preventDefault(); dropdownAvatar.classList.remove("buka"); bukaProfil(); };
+    $("#avatar-logout").onclick = (e) => {
+      e.preventDefault(); dropdownAvatar.classList.remove("buka");
       sesi = null; simpan("keepcam_sesi", null); renderAuthArea();
       tampilHalaman("beranda"); toast("Kamu sudah logout. Sampai jumpa!");
     };
