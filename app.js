@@ -386,17 +386,28 @@ document.querySelectorAll("[data-area]").forEach((a) => a.addEventListener("clic
   renderKatalog();
 }));
 const promoCards = [...document.querySelectorAll("#promo-cards .promo-card")];
+const promoTrack = $("#promo-cards");
 const dots = [...document.querySelectorAll(".dot")];
 let currentPromo = 0;
+let promoTimer = null;
 function showPromo(index) {
   currentPromo = (index + promoCards.length) % promoCards.length;
   promoCards.forEach((card, i) => card.classList.toggle("is-current", i === currentPromo));
   dots.forEach((dot, i) => dot.classList.toggle("active", i === currentPromo));
-  if (innerWidth > 760) promoCards.forEach((card, i) => card.style.order = (i - currentPromo + promoCards.length) % promoCards.length);
+  const kartu = promoCards[currentPromo];
+  const wadah = promoTrack.parentElement;
+  const geser = kartu.offsetLeft - (wadah.clientWidth - kartu.clientWidth) / 2;
+  promoTrack.style.transform = `translateX(${-geser}px)`;
 }
-$("#promo-prev").onclick = () => showPromo(currentPromo - 1);
-$("#promo-next").onclick = () => showPromo(currentPromo + 1);
-dots.forEach((dot, i) => dot.onclick = () => showPromo(i));
+function promoOtomatis() {
+  clearInterval(promoTimer);
+  promoTimer = setInterval(() => showPromo(currentPromo + 1), 3500);
+}
+$("#promo-prev").onclick = () => { showPromo(currentPromo - 1); promoOtomatis(); };
+$("#promo-next").onclick = () => { showPromo(currentPromo + 1); promoOtomatis(); };
+dots.forEach((dot, i) => dot.onclick = () => { showPromo(i); promoOtomatis(); });
+window.addEventListener("resize", () => showPromo(currentPromo));
+requestAnimationFrame(() => { showPromo(1); promoOtomatis(); });
 $("#search-form").onsubmit = (e) => {
   e.preventDefault();
   renderKatalog();

@@ -161,3 +161,34 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 .btn.btn-outline{background:#fff;color:var(--orange-dark);border:1px solid #ffc5a0}
 .btn.btn-outline:hover{background:var(--pale)}
 .vendor{color:var(--muted);font-size:13px;margin:4px 0}
+/* Susunan ala Mamikos */
+.topbar{background:#f7f7f7;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:#45546a}
+.topbar-inner{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.topbar-kiri{display:flex;gap:28px}
+.topbar a:hover{color:var(--orange-dark)}
+.desktop-nav{justify-content:flex-end}
+.desktop-nav a{font-size:14px;color:var(--navy)}
+#auth-area .login-btn{background:#fff;color:var(--orange-dark);border:1.5px solid var(--orange);padding:11px 26px}
+#auth-area .login-btn:hover{background:var(--orange);color:#fff}
+.hero{background:#fff}
+.hero-inner{min-height:330px;padding:54px 0 20px}
+.hero h1{font-size:clamp(34px,4vw,46px);letter-spacing:-1.6px}
+.eyebrow{display:none}
+.skyline{width:100%;max-width:640px;height:auto}
+.hero-visual{height:auto;align-items:flex-end}
+.floating-note{bottom:18px;left:auto;right:24px}
+.promo-carousel{overflow:hidden;padding:14px 0 22px}
+.promo-track{display:flex;gap:22px;transition:transform .8s cubic-bezier(.22,.8,.28,1);will-change:transform}
+.promo-track .promo-card{flex:0 0 62%;min-height:300px;padding:36px;border-radius:20px;
+  transform:scale(.93);opacity:.55;transition:transform .8s cubic-bezier(.22,.8,.28,1),opacity .8s}
+.promo-track .promo-card.is-current{transform:scale(1);opacity:1;box-shadow:0 22px 48px rgba(23,43,75,.16)}
+.promo-track .promo-card h3{font-size:30px;max-width:340px}
+.promo-track .promo-card p{font-size:14px}
+.promo-track .promo-kicker{font-size:12px}
+.promo-track .promo-code{font-size:15px;padding:9px 14px}
+@media(max-width:760px){
+  .topbar-kiri{gap:16px}.topbar{font-size:12px}
+  .hero-visual{display:none}
+  .promo-track .promo-card{flex-basis:86%;min-height:240px;padding:26px;display:flex}
+  .promo-track .promo-card h3{font-size:23px}
+}
