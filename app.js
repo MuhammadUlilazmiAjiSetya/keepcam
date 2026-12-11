@@ -188,7 +188,7 @@ function renderBanding() {
 
 // ---------- Detail ----------
 function bukaDetail(id) {
-  const k = semuaKamera().find((x) => x.id === id);
+  const k = semuaBarang().find((x) => x.id === id);
   if (!k) return;
   $("#page-detail").innerHTML = `
     <button class="btn btn-outline" id="detail-kembali">← Kembali</button>
@@ -220,7 +220,7 @@ function bukaDetail(id) {
 
 // ---------- Booking ----------
 function bukaBooking(id) {
-  const k = semuaKamera().find((x) => x.id === id);
+  const k = semuaBarang().find((x) => x.id === id);
   if (!k) return;
   $("#page-booking").innerHTML = `
     <h1>Booking ${k.nama}</h1>
@@ -349,6 +349,55 @@ function bukaDasbor() {
     renderKatalog(); bukaDasbor(); toast("Kamera ditambahkan ke katalog.");
   };
 }
+
+// ---------- Lensa & Aksesori (PeralatanPendukung) ----------
+const AKSESORI = [
+  { id: "lensa-sony35", nama: "Lensa Sony E 35mm f/1.8", kategori: "Lensa", harga: 50000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mount Sony E, bukaan f/1.8, cocok potret dan video", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" },
+  { id: "lensa-canon50", nama: "Lensa Canon RF 50mm f/1.8", kategori: "Lensa", harga: 45000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mount Canon RF, bukaan f/1.8, bokeh lembut", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" },
+  { id: "lensa-fuji35", nama: "Lensa Fujifilm XF 35mm f/2", kategori: "Lensa", harga: 55000, vendor: "Toko Kamera Jogja", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mount Fujifilm X, bukaan f/2, bodi ringkas", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" },
+  { id: "baterai-cadangan", nama: "Baterai Cadangan Kamera", kategori: "Baterai", harga: 15000, vendor: "Sewa Kamera Bantul", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Baterai cadangan, sebutkan tipe kameramu saat booking", tersedia: true, gambar: "https://images.pexels.com/photos/18880006/pexels-photo-18880006.jpeg" },
+  { id: "gimbal", nama: "Gimbal Stabilizer Kamera", kategori: "Gimbal", harga: 75000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Stabilizer 3-axis untuk video halus", tersedia: true, gambar: "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg" },
+  { id: "memori-128", nama: "Memori SDXC 128GB", kategori: "Memori", harga: 20000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "128GB, kecepatan tinggi untuk video 4K", tersedia: true, gambar: "https://images.pexels.com/photos/18880006/pexels-photo-18880006.jpeg" },
+  { id: "tripod", nama: "Tripod Kamera Aluminium", kategori: "Tripod", harga: 25000, vendor: "Sewa Kamera Bantul", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Tripod aluminium ringan, tinggi maksimal 160 cm", tersedia: true, gambar: "https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg" },
+  { id: "lensa-kit", nama: "Lensa Kit 18-55mm", kategori: "Lensa", harga: 35000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Lensa kit serbaguna untuk foto dan video", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" }
+];
+const semuaBarang = () => [...semuaKamera(), ...AKSESORI];
+let kategoriAksesori = "Semua";
+function renderAksesori() {
+  const daftar = AKSESORI.filter((a) => kategoriAksesori === "Semua" || a.kategori === kategoriAksesori);
+  $("#aksesori-jumlah").textContent = `Ditemukan ${daftar.length} lensa & aksesori di area sekitar saat ini`;
+  $("#aksesori-grid").innerHTML = daftar.map((a) => `
+    <article class="hasil-kartu">
+      <div class="hasil-foto kecil">
+        <img src="${a.gambar}" alt="${a.nama}" loading="lazy">
+        <span class="dilihat">${a.kategori}</span>
+      </div>
+      <div class="hasil-isi">
+        <p class="hasil-badge"><span class="badge-umum">Tersedia</span> <span class="rating">★ 4.9</span></p>
+        <h3>${a.nama}</h3>
+        <p class="hasil-area">${a.wilayah} · ${a.vendor}</p>
+        <p class="muted">${a.spek}</p>
+        <p class="hasil-harga">${rupiah(a.harga)} <small>(per hari)</small></p>
+        <div class="btn-row">
+          <button class="detail-link" type="button" data-detail="${a.id}">Lihat Detail</button>
+          <button class="primary-btn" type="button" data-booking="${a.id}">Booking</button>
+        </div>
+      </div>
+    </article>`).join("");
+  document.querySelectorAll("#aksesori-grid [data-detail]").forEach((b) => (b.onclick = () => bukaDetail(b.dataset.detail)));
+  document.querySelectorAll("#aksesori-grid [data-booking]").forEach((b) => (b.onclick = () => mintaBooking(b.dataset.booking)));
+}
+function bukaAksesori() {
+  tampilHalaman("aksesori");
+  renderAksesori();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-kategori-aksesori]").forEach((chip) => chip.onclick = () => {
+  document.querySelectorAll("[data-kategori-aksesori]").forEach((c) => c.classList.remove("active"));
+  chip.classList.add("active");
+  kategoriAksesori = chip.dataset.kategoriAksesori;
+  renderAksesori();
+});
 
 // ---------- Hasil pencarian ala Mamikos ----------
 let filterCari = "semua";
@@ -589,10 +638,7 @@ document.querySelectorAll("[data-menu]").forEach((a) => a.onclick = (e) => {
     document.querySelectorAll(".city-chip").forEach((c) => c.classList.toggle("active", c.textContent.trim() === "Semua"));
     renderKatalog();
   }
-  if (a.dataset.menu === "lensa") {
-    $("#search-message").textContent = "Kategori Lensa & Aksesori dipilih.";
-    toast("Lensa, baterai, gimbal, dan memori tersedia sebagai perlengkapan pendukung vendor.");
-  }
+  if (a.dataset.menu === "lensa") { bukaAksesori(); return; }
   document.getElementById(tujuan)?.scrollIntoView({ behavior: "smooth" });
 });
 if (window.lucide) lucide.createIcons();
