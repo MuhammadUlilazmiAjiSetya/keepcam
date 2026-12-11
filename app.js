@@ -41,35 +41,49 @@ function tampilHalaman(nama) {
 // ---------- Auth ----------
 function renderAuthArea() {
   const u = akun();
-  $("#auth-area").innerHTML = u
-    ? `<button class="btn-outline" id="nav-booking-saya" type="button">Booking Saya</button>
-       ${u.peran === "vendor" ? '<button class="btn-outline" id="nav-dasbor" type="button">Dasbor Vendor</button>' : ""}
-       <span class="badge-umum">${u.nama}</span>
-       <button class="login-btn" id="btn-keluar" type="button">Keluar</button>`
-    : `<button class="login-btn" id="btn-masuk" type="button">Masuk</button>`;
-  const keluar = $("#btn-keluar");
-  if (keluar) keluar.onclick = () => { sesi = null; simpan("keepcam_sesi", null); renderAuthArea(); tampilHalaman("beranda"); toast("Sampai jumpa!"); };
-  const masuk = $("#btn-masuk"); if (masuk) masuk.onclick = () => bukaAuth("masuk");
-  const bs = $("#nav-booking-saya"); if (bs) bs.onclick = () => wajibLogin(bukaBookingSaya);
-  const db = $("#nav-dasbor"); if (db) db.onclick = () => bukaDasbor();
+  const navLogin = $("#nav-setelah-login");
+  const navTamu = document.querySelector(".desktop-nav:not(.nav-login)");
+  if (u) {
+    navLogin.hidden = false;
+    if (navTamu) navTamu.querySelectorAll("a:not(#menu-cari-apa)").forEach((a) => a.hidden = true);
+    $("#auth-area").innerHTML = `<span class="avatar" title="${u.nama}">${(u.nama || u.email).trim().charAt(0).toUpperCase()}<i></i></span>`;
+    $("#lain-dasbor").hidden = u.peran !== "vendor";
+  } else {
+    navLogin.hidden = true;
+    if (navTamu) navTamu.querySelectorAll("a").forEach((a) => a.hidden = false);
+    $("#auth-area").innerHTML = `<button class="login-btn" id="btn-masuk" type="button">Masuk</button>`;
+    $("#btn-masuk").onclick = () => bukaAuth("masuk");
+  }
 }
 
-function bukaAuth(mode, pesan = "") {
+let peranTerpilih = "pelanggan";
+function bukaAuth(mode, pesan = "", peran = null) {
   modeAuth = mode;
-  $("#auth-judul").textContent = mode === "daftar" ? "Daftar Akun" : "Masuk";
-  $("#auth-submit").textContent = mode === "daftar" ? "Daftar" : "Masuk";
+  if (peran) peranTerpilih = peran;
+  $("#auth-pilih").hidden = !!peran;
+  $("#auth-form-wrap").hidden = !peran;
+  const labelPeran = peranTerpilih === "vendor" ? "Vendor Kamera" : "Pelanggan Kamera";
+  $("#auth-judul").textContent = mode === "daftar" ? "Daftar " + labelPeran : "Login " + labelPeran;
+  $("#auth-submit").textContent = mode === "daftar" ? "Daftar" : "Login";
   $("#auth-pesan").textContent = pesan;
   $("#auth-error").textContent = "";
+  $("#auth-peran").value = peranTerpilih;
   $("#field-nama").hidden = mode !== "daftar";
-  $("#field-peran").hidden = mode !== "daftar";
-  $("#field-toko").hidden = mode !== "daftar" || $("#auth-peran").value !== "vendor";
+  $("#field-peran").hidden = true;
+  $("#field-toko").hidden = mode !== "daftar" || peranTerpilih !== "vendor";
   $("#auth-switch").innerHTML = mode === "daftar"
-    ? `Sudah punya akun? <a href="#" id="ke-masuk">Masuk</a>`
-    : `Belum punya akun? <a href="#" id="ke-daftar">Daftar</a>`;
+    ? `Sudah punya akun KeepCam? <a href="#" id="ke-masuk">Masuk</a>`
+    : `Belum punya akun KeepCam? <a href="#" id="ke-daftar">Daftar Sekarang</a>`;
   $("#modal-auth").hidden = false;
-  const keMasuk = $("#ke-masuk"); if (keMasuk) keMasuk.onclick = (e) => { e.preventDefault(); bukaAuth("masuk", pesan); };
-  const keDaftar = $("#ke-daftar"); if (keDaftar) keDaftar.onclick = (e) => { e.preventDefault(); bukaAuth("daftar", pesan); };
+  const keMasuk = $("#ke-masuk"); if (keMasuk) keMasuk.onclick = (e) => { e.preventDefault(); bukaAuth("masuk", pesan, peranTerpilih); };
+  const keDaftar = $("#ke-daftar"); if (keDaftar) keDaftar.onclick = (e) => { e.preventDefault(); bukaAuth("daftar", pesan, peranTerpilih); };
 }
+document.querySelectorAll("[data-pilih-peran]").forEach((b) => b.onclick = () =>
+  bukaAuth(modeAuth, $("#auth-pesan").textContent, b.dataset.pilihPeran));
+$("#auth-kembali").onclick = () => bukaAuth(modeAuth, $("#auth-pesan").textContent);
+document.querySelectorAll("[data-sosial]").forEach((b) => b.onclick = () =>
+  toast("Login " + b.dataset.sosial + " belum terhubung di prototipe ini, pakai email dan kata sandi dulu ya."));
+$("#lupa-sandi").onclick = (e) => { e.preventDefault(); tampilHalaman("bantuan"); $("#modal-auth").hidden = true; };
 
 $("#auth-peran").onchange = () => {
   $("#field-toko").hidden = modeAuth !== "daftar" || $("#auth-peran").value !== "vendor";
@@ -607,6 +621,23 @@ document.querySelectorAll("[data-syarat]").forEach((btn) => btn.onclick = () => 
   detail.hidden = !detail.hidden;
 });
 
+// ---------- Nav setelah login ala Mamikos ----------
+$("#nav-favorit").onclick = (e) => { e.preventDefault(); toast("Favorit: kamera yang kamu bandingkan ada di katalog. Centang Bandingkan untuk menyimpannya di sini."); tampilHalaman("beranda"); };
+$("#nav-chat").onclick = (e) => { e.preventDefault(); toast("Chat dengan vendor: hubungi vendor langsung dari halaman Detail kamera."); };
+$("#nav-notifikasi").onclick = (e) => {
+  e.preventDefault();
+  const milik = bookings.filter((b) => b.email === sesi || b.vendor === akun()?.toko);
+  toast(milik.length ? `Ada ${milik.length} booking. Status terakhir: ${milik[milik.length - 1].status}.` : "Belum ada notifikasi.");
+};
+const menuLainnya = $("#menu-lainnya"), dropdownLainnya = $("#dropdown-lainnya");
+menuLainnya.onclick = (e) => { e.preventDefault(); dropdownLainnya.classList.toggle("buka"); };
+$("#lain-booking").onclick = (e) => { e.preventDefault(); dropdownLainnya.classList.remove("buka"); bukaBookingSaya(); };
+$("#lain-dasbor").onclick = (e) => { e.preventDefault(); dropdownLainnya.classList.remove("buka"); bukaDasbor(); };
+$("#lain-keluar").onclick = (e) => {
+  e.preventDefault(); dropdownLainnya.classList.remove("buka");
+  sesi = null; simpan("keepcam_sesi", null); renderAuthArea(); tampilHalaman("beranda"); toast("Sampai jumpa!");
+};
+
 // ---------- Navigasi ----------
 document.querySelectorAll("[data-nav]").forEach((a) => (a.onclick = (e) => {
   e.preventDefault(); tampilHalaman(a.dataset.nav);
@@ -702,9 +733,7 @@ $("#search-form").onsubmit = (e) => {
 $("#search-input").addEventListener("input", renderKatalog);
 const bukaDaftarVendor = () => {
   if (akun()?.peran === "vendor") { bukaDasbor(); return; }
-  bukaAuth("daftar", "Daftarkan toko anda di KeepCam untuk mempromosikan kamera.");
-  $("#auth-peran").value = "vendor";
-  $("#field-toko").hidden = false;
+  bukaAuth("daftar", "Daftarkan toko anda di KeepCam untuk mempromosikan kamera.", "vendor");
 };
 $("#btn-daftar-toko").onclick = bukaDaftarVendor;
 $("#nav-promosi").onclick = (e) => { e.preventDefault(); bukaDaftarVendor(); };

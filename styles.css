@@ -289,3 +289,25 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
   padding:18px 22px;margin:-8px 0 26px;line-height:1.7;color:#45546a;max-width:760px}
 .syarat-detail p{margin:0}
 @media(max-width:860px){.syarat-layout{grid-template-columns:1fr;gap:26px}.syarat-sidebar{position:static}}
+/* Login ala Mamikos + header setelah login */
+.modal-box{max-width:560px;padding:34px 38px;border-radius:18px}
+.pilih-peran{display:flex;align-items:center;gap:22px;width:100%;text-align:left;background:#fff;
+  border:0;border-radius:12px;box-shadow:0 6px 22px rgba(23,43,75,.10);
+  padding:24px 28px;margin:18px 0;font-size:18px;font-weight:700;color:var(--navy)}
+.pilih-peran span{font-size:34px}
+.pilih-peran:hover{box-shadow:0 10px 28px rgba(255,116,29,.22)}
+.auth-kembali{background:none;border:0;font-size:26px;cursor:pointer;padding:0 0 8px;color:var(--navy)}
+.sosial-login button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;
+  padding:14px;margin:0 0 14px;background:#fff;border:1px solid #dfe4ea;border-radius:6px;
+  font-size:17px;color:#333}
+.sosial-login button.apple{background:#000;color:#fff;border-color:#000}
+.atau{text-align:center;color:var(--muted);margin:20px 0;position:relative}
+.atau::before,.atau::after{content:"";position:absolute;top:50%;width:42%;height:1px;background:var(--line)}
+.atau::before{left:0}.atau::after{right:0}
+.lupa-sandi{text-align:center;margin:16px 0 0}
+.lupa-sandi a,#auth-switch a{color:var(--orange-dark);font-weight:800}
+.avatar{position:relative;display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;
+  background:#e8edf2;color:var(--navy);font-weight:800;font-size:19px}
+.avatar i{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#e23b3b;border:2px solid #fff}
+.nav-login{gap:30px}
+@media(max-width:760px){.modal-box{padding:26px 22px}.nav-login{display:none}}
