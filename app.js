@@ -673,6 +673,7 @@ document.addEventListener("click", (e) => {
 document.querySelectorAll("[data-menu]").forEach((a) => a.onclick = (e) => {
   e.preventDefault();
   dropdownCariApa.classList.remove("buka");
+  if (a.dataset.menu === "lensa") { bukaAksesori(); return; }
   tampilHalaman("beranda");
   const tujuan = {
     "kamera": "promo-ngebut",
