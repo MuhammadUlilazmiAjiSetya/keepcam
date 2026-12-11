@@ -149,11 +149,35 @@ function renderKatalog() {
 
 function renderBanding() {
   const dipilih = semuaKamera().filter((k) => banding.has(k.id));
-  $("#bandingkan").innerHTML = dipilih.length < 2 ? "" : `
+  if (dipilih.length < 2) { $("#bandingkan").innerHTML = ""; return; }
+  const termurah = Math.min(...dipilih.map((k) => k.harga));
+  $("#bandingkan").innerHTML = `
     <h2>Bandingkan kamera</h2>
-    <table><tr><th>Kamera</th><th>Harga/hari</th><th>Vendor</th><th>Wilayah</th><th>Spesifikasi</th></tr>
-    ${dipilih.map((k) => `<tr><td>${k.nama}</td><td>${rupiah(k.harga)}</td><td>${k.vendor}</td><td>${k.wilayah}</td><td>${k.spek}</td></tr>`).join("")}
-    </table>`;
+    <p class="muted">${dipilih.length} kamera berdampingan, yang paling murah ditandai.</p>
+    <div class="grid banding-grid" style="grid-template-columns:repeat(${dipilih.length},1fr)">
+      ${dipilih.map((k) => `
+      <article class="card kamera banding-kartu ${k.harga === termurah ? "termurah" : ""}">
+        <div class="foto">${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : "📷"}
+          ${k.harga === termurah ? '<span class="label-termurah">Termurah</span>' : ""}
+        </div>
+        <div class="isi">
+          <h3>${k.nama}</h3>
+          <p class="harga">${rupiah(k.harga)}<span>/hari</span></p>
+          <dl class="banding-detail">
+            <div><dt>Vendor</dt><dd>${k.vendor}</dd></div>
+            <div><dt>Wilayah</dt><dd>${k.wilayah}${k.jarak ? " · " + k.jarak : ""}</dd></div>
+            <div><dt>Spesifikasi</dt><dd>${k.spek}</dd></div>
+            <div><dt>Status</dt><dd>${k.tersedia ? "● Tersedia" : "Tidak tersedia"}</dd></div>
+          </dl>
+          <div class="btn-row">
+            <button class="btn btn-outline" data-detail="${k.id}">Detail</button>
+            <button class="btn" data-booking="${k.id}">Booking</button>
+          </div>
+        </div>
+      </article>`).join("")}
+    </div>`;
+  document.querySelectorAll("#bandingkan [data-detail]").forEach((b) => (b.onclick = () => bukaDetail(b.dataset.detail)));
+  document.querySelectorAll("#bandingkan [data-booking]").forEach((b) => (b.onclick = () => mintaBooking(b.dataset.booking)));
 }
 
 ["search", "filter-wilayah", "filter-urut"].forEach((id) =>

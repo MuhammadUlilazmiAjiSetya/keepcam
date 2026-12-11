@@ -124,3 +124,12 @@ footer{text-align:center;padding:34px 22px;color:var(--abu);border-top:1px solid
 
 [hidden]{display:none !important}
 #auth-switch{text-align:center;margin:14px 0 0}
+.banding-kartu{position:relative}
+.banding-kartu.termurah{border:2px solid var(--oranye);box-shadow:0 14px 34px rgba(242,102,13,.18)}
+.label-termurah{position:absolute;top:14px;left:14px;background:var(--oranye);color:#fff;
+  font-weight:800;font-size:13px;border-radius:999px;padding:5px 13px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.banding-detail{margin:8px 0 0}
+.banding-detail div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px dashed var(--garis)}
+.banding-detail dt{color:var(--abu);font-size:14px}
+.banding-detail dd{margin:0;font-weight:600;text-align:right;font-size:14px}
+@media (max-width:760px){.banding-grid{grid-template-columns:1fr !important}}
