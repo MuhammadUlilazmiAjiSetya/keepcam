@@ -2,10 +2,10 @@
 // Aturan utama: sebelum daftar akun atau belum login, tidak bisa melakukan booking.
 
 const KAMERA_BAWAAN = [
-  { id: "r50", gambar: "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535114ld.jpg", nama: "Canon EOS R50", harga: 99000, vendor: "Toko Kamera Jogja", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 24.2MP, video 4K", tersedia: true },
-  { id: "a6400", gambar: "https://threestonefarm.com/wp-content/uploads/Sony_a6400.jpg", nama: "Sony A6400", harga: 120000, vendor: "Jogja Camera Rental", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.2MP, autofocus cepat", tersedia: true },
-  { id: "xt30", gambar: "https://i5.walmartimages.com/seo/Fujifilm-X-Series-X-T30-II-Digital-camera-mirrorless-26-1-MP-APS-C-4K-30-fps-3x-optical-zoom-Fujinon-XF-18-55mm-R-LM-OIS-lens-Wi-Fi-Bluetooth-silver_b6c2f159-7ba4-41d7-ae22-53559ea46d98.441a1b5282d48c2afceec7eaa3091950.jpeg", nama: "Fujifilm X-T30 II", harga: 110000, vendor: "Toko Kamera Jogja", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 26.1MP, film simulation", tersedia: true },
-  { id: "m50", gambar: "https://www.minhle.de/wp-content/uploads/2018/08/Canon-EOS-M50-1024x683.jpg", nama: "Canon EOS M50", harga: 85000, vendor: "Sewa Kamera Bantul", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mirrorless APS-C 24.1MP, layar sentuh", tersedia: true },
+  { id: "r50", jarak: "2,1 km", gambar: "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6535/6535114ld.jpg", nama: "Canon EOS R50", harga: 99000, vendor: "Toko Kamera Jogja", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 24.2MP, video 4K", tersedia: true },
+  { id: "a6400", jarak: "1,4 km", gambar: "https://threestonefarm.com/wp-content/uploads/Sony_a6400.jpg", nama: "Sony A6400", harga: 120000, vendor: "Jogja Camera Rental", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.2MP, autofocus cepat", tersedia: true },
+  { id: "xt30", jarak: "2,1 km", gambar: "https://i5.walmartimages.com/seo/Fujifilm-X-Series-X-T30-II-Digital-camera-mirrorless-26-1-MP-APS-C-4K-30-fps-3x-optical-zoom-Fujinon-XF-18-55mm-R-LM-OIS-lens-Wi-Fi-Bluetooth-silver_b6c2f159-7ba4-41d7-ae22-53559ea46d98.441a1b5282d48c2afceec7eaa3091950.jpeg", nama: "Fujifilm X-T30 II", harga: 110000, vendor: "Toko Kamera Jogja", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 26.1MP, film simulation", tersedia: true },
+  { id: "m50", jarak: "5,6 km", gambar: "https://www.minhle.de/wp-content/uploads/2018/08/Canon-EOS-M50-1024x683.jpg", nama: "Canon EOS M50", harga: 85000, vendor: "Sewa Kamera Bantul", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mirrorless APS-C 24.1MP, layar sentuh", tersedia: true },
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -120,14 +120,17 @@ function renderKatalog() {
   $("#katalog").innerHTML = daftar.map((k) => `
     <article class="card kamera">
       <div class="foto">${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : "📷"}</div>
-      <h3>${k.nama}</h3>
-      <p class="muted">${k.vendor} · ${k.wilayah}</p>
-      <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span></p>
-      <p>${k.tersedia ? '<span class="badge">Tersedia</span>' : '<span class="badge">Tidak tersedia</span>'}</p>
-      <label style="font-weight:400"><input type="checkbox" data-banding="${k.id}" ${banding.has(k.id) ? "checked" : ""} style="width:auto"> Bandingkan</label>
-      <div class="btn-row">
-        <button class="btn btn-outline" data-detail="${k.id}">Detail</button>
-        <button class="btn" data-booking="${k.id}">Booking</button>
+      <div class="isi">
+        <h3>${k.nama}</h3>
+        <p class="vendor">🏪 ${k.vendor}</p>
+        <p class="jarak">📍 ${k.wilayah}${k.jarak ? " · " + k.jarak + " dari kamu" : ""}</p>
+        <p class="harga">${rupiah(k.harga)}<span>/hari</span></p>
+        <p style="margin:0">${k.tersedia ? '<span class="badge">● Tersedia</span>' : '<span class="badge umum">Tidak tersedia</span>'}</p>
+        <label class="banding-label"><input type="checkbox" data-banding="${k.id}" ${banding.has(k.id) ? "checked" : ""}> Bandingkan</label>
+        <div class="btn-row">
+          <button class="btn btn-outline" data-detail="${k.id}">Detail</button>
+          <button class="btn" data-booking="${k.id}">Booking</button>
+        </div>
       </div>
     </article>`).join("") || "<p>Tidak ada kamera yang cocok.</p>";
 
@@ -177,9 +180,7 @@ function bukaDetail(id) {
     <h2>Kamera lainnya</h2>
     <div class="grid grid-4">
       ${semuaKamera().filter((x) => x.id !== id).slice(0, 4).map((x) => `
-        <article class="card kamera"><div class="foto">${x.gambar ? `<img src="${x.gambar}" alt="${x.nama}" loading="lazy">` : "📷"}</div><h3>${x.nama}</h3>
-        <p class="harga">${rupiah(x.harga)}<span class="muted">/hari</span></p>
-        <button class="btn btn-outline" data-detail-lain="${x.id}">Detail</button></article>`).join("")}
+        <article class="card kamera"><div class="foto">${x.gambar ? `<img src="${x.gambar}" alt="${x.nama}" loading="lazy">` : "📷"}</div><div class="isi"><h3>${x.nama}</h3><p class="vendor">🏪 ${x.vendor} · ${x.wilayah}</p><p class="harga">${rupiah(x.harga)}<span>/hari</span></p><div class="btn-row"><button class="btn btn-outline" data-detail-lain="${x.id}">Detail</button></div></div></article>`).join("")}
     </div>`;
   tampilHalaman("detail");
   $("#detail-kembali").onclick = () => tampilHalaman("beranda");
