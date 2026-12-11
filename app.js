@@ -45,12 +45,12 @@ function renderAuthArea() {
   const navTamu = document.querySelector(".desktop-nav:not(.nav-login)");
   if (u) {
     navLogin.hidden = false;
-    if (navTamu) navTamu.querySelectorAll("a:not(#menu-cari-apa)").forEach((a) => a.hidden = true);
+    if (navTamu) navTamu.querySelectorAll(":scope > a").forEach((a) => a.hidden = true);
     $("#auth-area").innerHTML = `<span class="avatar" title="${u.nama}">${(u.nama || u.email).trim().charAt(0).toUpperCase()}<i></i></span>`;
     $("#lain-dasbor").hidden = u.peran !== "vendor";
   } else {
     navLogin.hidden = true;
-    if (navTamu) navTamu.querySelectorAll("a").forEach((a) => a.hidden = false);
+    if (navTamu) navTamu.querySelectorAll(":scope > a").forEach((a) => a.hidden = false);
     $("#auth-area").innerHTML = `<button class="login-btn" id="btn-masuk" type="button">Masuk</button>`;
     $("#btn-masuk").onclick = () => bukaAuth("masuk");
   }
