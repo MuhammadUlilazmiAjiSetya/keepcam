@@ -356,5 +356,9 @@ $("#nav-dasbor").onclick = (e) => { e.preventDefault(); if (akun()?.peran === "v
 document.querySelectorAll("[data-pakai-voucher]").forEach((b) => (b.onclick = () =>
   wajibLogin(() => toast("Voucher MULAISEWA siap dipakai saat booking."))));
 
+$("#btn-cari").onclick = () => {
+  renderKatalog();
+  document.getElementById("katalog").scrollIntoView({ behavior: "smooth" });
+};
 renderAuthArea();
 renderKatalog();
