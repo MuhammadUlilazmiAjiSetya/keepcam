@@ -46,7 +46,12 @@ function renderAuthArea() {
   if (u) {
     navLogin.hidden = false;
     if (navTamu) navTamu.querySelectorAll(":scope > a").forEach((a) => a.hidden = true);
-    $("#auth-area").innerHTML = `<span class="avatar" title="${u.nama}">${(u.nama || u.email).trim().charAt(0).toUpperCase()}<i></i></span>`;
+    $("#auth-area").innerHTML = `<span class="avatar" title="${u.nama}">${(u.nama || u.email).trim().charAt(0).toUpperCase()}<i></i></span>
+      <button class="login-btn" id="btn-logout" type="button">Logout</button>`;
+    $("#btn-logout").onclick = () => {
+      sesi = null; simpan("keepcam_sesi", null); renderAuthArea();
+      tampilHalaman("beranda"); toast("Kamu sudah logout. Sampai jumpa!");
+    };
     $("#lain-dasbor").hidden = u.peran !== "vendor";
   } else {
     navLogin.hidden = true;
