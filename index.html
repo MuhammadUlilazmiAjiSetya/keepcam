@@ -25,7 +25,16 @@
   <div class="wrap header-inner">
     <a class="brand" href="#" data-nav="beranda" aria-label="keepcam, kembali ke atas"><span class="brand-mark"><i data-lucide="camera"></i></span><span>keepcam</span></a>
     <nav class="desktop-nav" aria-label="Navigasi utama">
-      <a href="#" data-nav="beranda">Cari Apa? ▾</a>
+      <span class="dropdown">
+        <a href="#" id="menu-cari-apa" aria-haspopup="true" aria-expanded="false">Cari Apa? ▾</a>
+        <span class="dropdown-isi" id="dropdown-cari-apa">
+          <a href="#" data-menu="kamera">📷 Kamera</a>
+          <a href="#" data-menu="promo-ngebut">⚡ Promo Ngebut</a>
+          <a href="#" data-menu="vendor-andalan">⭐ Vendor Andalan</a>
+          <a href="#" data-menu="lensa">🔭 Lensa &amp; Aksesori</a>
+          <a href="#" data-menu="paket-konten">🎬 Paket Konten Kreator</a>
+        </span>
+      </span>
       <a href="#" data-nav="tentang">Pusat Bantuan</a>
       <a href="#" data-nav="tentang">Syarat dan Ketentuan</a>
     </nav>

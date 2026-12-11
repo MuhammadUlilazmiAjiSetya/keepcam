@@ -447,6 +447,39 @@ const bukaDaftarVendor = () => {
 $("#btn-daftar-toko").onclick = bukaDaftarVendor;
 $("#nav-promosi").onclick = (e) => { e.preventDefault(); bukaDaftarVendor(); };
 $("#nav-promosi-mobile").onclick = (e) => { e.preventDefault(); bukaDaftarVendor(); };
+// Menu dropdown Cari Apa?
+const menuCariApa = $("#menu-cari-apa");
+const dropdownCariApa = $("#dropdown-cari-apa");
+menuCariApa.onclick = (e) => {
+  e.preventDefault();
+  const buka = dropdownCariApa.classList.toggle("buka");
+  menuCariApa.setAttribute("aria-expanded", String(buka));
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".dropdown")) dropdownCariApa.classList.remove("buka");
+});
+document.querySelectorAll("[data-menu]").forEach((a) => a.onclick = (e) => {
+  e.preventDefault();
+  dropdownCariApa.classList.remove("buka");
+  tampilHalaman("beranda");
+  const tujuan = {
+    "kamera": "promo-ngebut",
+    "promo-ngebut": "promo-ngebut",
+    "vendor-andalan": "pemilik-toko",
+    "lensa": "promo-ngebut",
+    "paket-konten": "kamera-baru"
+  }[a.dataset.menu];
+  if (a.dataset.menu === "kamera") {
+    filterKota = "Semua";
+    document.querySelectorAll(".city-chip").forEach((c) => c.classList.toggle("active", c.textContent.trim() === "Semua"));
+    renderKatalog();
+  }
+  if (a.dataset.menu === "lensa") {
+    $("#search-message").textContent = "Kategori Lensa & Aksesori dipilih.";
+    toast("Lensa, baterai, gimbal, dan memori tersedia sebagai perlengkapan pendukung vendor.");
+  }
+  document.getElementById(tujuan)?.scrollIntoView({ behavior: "smooth" });
+});
 if (window.lucide) lucide.createIcons();
 
 renderAuthArea();

@@ -192,3 +192,11 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
   .promo-track .promo-card{flex-basis:86%;min-height:240px;padding:26px;display:flex}
   .promo-track .promo-card h3{font-size:23px}
 }
+.dropdown{position:relative;display:inline-block}
+.dropdown-isi{display:none;position:absolute;top:calc(100% + 18px);left:50%;transform:translateX(-50%);
+  background:#fff;border-radius:14px;box-shadow:0 18px 44px rgba(23,43,75,.18);
+  padding:12px 0;min-width:280px;z-index:50}
+.dropdown-isi.buka{display:block}
+.dropdown:hover .dropdown-isi{display:block}
+.dropdown-isi a{display:block;padding:13px 24px;font-size:16px;font-weight:700;color:var(--navy);white-space:nowrap}
+.dropdown-isi a:hover{background:var(--pale);color:var(--orange-dark)}
