@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-<link rel="stylesheet" href="styles.css?v=1797013441">
+<link rel="stylesheet" href="styles.css?v=1797013645">
 </head>
 <body>
 <div class="topbar">
@@ -45,6 +45,7 @@
       <span class="dropdown">
         <a href="#" id="menu-lainnya" aria-haspopup="true" aria-expanded="false">Lainnya ▾</a>
         <span class="dropdown-isi" id="dropdown-lainnya">
+          <a href="#" id="lain-profil">Profil Saya</a>
           <a href="#" id="lain-booking">Booking Saya</a>
           <a href="#" id="lain-dasbor">Dasbor Vendor</a>
           <a href="#" data-nav="bantuan">Pusat Bantuan</a>
@@ -412,6 +413,35 @@
   </div>
 </section>
 
+<!-- PROFIL -->
+<section id="page-profil" class="page section" hidden>
+  <div class="wrap">
+    <p class="breadcrumb"><a href="#" data-nav="beranda">Home</a> <span>›</span> <strong>User</strong></p>
+    <div class="profil-layout">
+      <aside>
+        <article class="profil-kartu" id="profil-kartu"></article>
+        <article class="profil-kartu">
+          <h3>Reward &amp; Poin <span class="level-baru">Level baru</span></h3>
+          <p>🎁 <strong>Promo Ngebut+</strong><br><em>Program loyalti khusus untuk pelanggan Promo Ngebut.</em></p>
+          <p>🪙 <strong>KeepPoin</strong> <span class="poin-angka">🪙 0</span><br><em>Poin diskon sewa kamera. Yuk, kumpulin!</em></p>
+        </article>
+        <nav class="profil-menu" id="profil-menu">
+          <a href="#" data-profil="kamera-saya" class="aktif">📷 Kamera Saya</a>
+          <a href="#" data-profil="pengajuan">🧾 Riwayat Pengajuan Sewa <i class="titik"></i></a>
+          <a href="#" data-profil="riwayat">🏠 Riwayat Booking</a>
+          <a href="#" data-profil="transaksi">🧾 Riwayat Transaksi</a>
+          <a href="#" data-profil="poin">🪙 Poin Saya <span>🪙 0</span></a>
+          <a href="#" data-profil="voucher">🎟️ Voucher Saya</a>
+          <a href="#" data-profil="verifikasi">👤 Verifikasi Akun <i class="titik"></i></a>
+          <a href="#" data-profil="pengaturan">⚙️ Pengaturan</a>
+          <a href="#" id="profil-logout">🚪 Logout</a>
+        </nav>
+      </aside>
+      <div class="profil-panel" id="profil-panel"></div>
+    </div>
+  </div>
+</section>
+
 <!-- HALAMAN LAIN -->
 <section id="page-detail" class="page wrap section" hidden></section>
 <section id="page-booking" class="page wrap section" hidden></section>
@@ -514,6 +544,6 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797013441"></script>
+<script src="app.js?v=1797013645"></script>
 </body>
 </html>

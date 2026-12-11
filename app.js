@@ -48,6 +48,8 @@ function renderAuthArea() {
     if (navTamu) navTamu.querySelectorAll(":scope > a").forEach((a) => a.hidden = true);
     $("#auth-area").innerHTML = `<span class="avatar" title="${u.nama}">${(u.nama || u.email).trim().charAt(0).toUpperCase()}<i></i></span>
       <button class="login-btn" id="btn-logout" type="button">Logout</button>`;
+    document.querySelector(".avatar").onclick = () => bukaProfil();
+    document.querySelector(".avatar").style.cursor = "pointer";
     $("#btn-logout").onclick = () => {
       sesi = null; simpan("keepcam_sesi", null); renderAuthArea();
       tampilHalaman("beranda"); toast("Kamu sudah logout. Sampai jumpa!");
@@ -626,6 +628,92 @@ document.querySelectorAll("[data-syarat]").forEach((btn) => btn.onclick = () => 
   detail.hidden = !detail.hidden;
 });
 
+// ---------- Halaman Profil ala Mamikos ----------
+function bukaProfil(tab = "kamera-saya") {
+  const u = akun(); if (!u) { bukaAuth("masuk"); return; }
+  const milik = bookings.filter((b) => b.email === sesi);
+  const lengkap = [u.nama, u.email, u.sandi, u.peran, u.toko || "pelanggan"].filter(Boolean).length;
+  const persen = Math.round((lengkap / 5) * 100);
+  $("#profil-kartu").innerHTML = `
+    <div class="profil-nama"><span class="avatar besar">${(u.nama || u.email).trim().charAt(0).toUpperCase()}</span>
+    <h2>${u.nama}</h2><span class="profil-panah">›</span></div>
+    <div class="profil-bar"><i style="width:${persen}%"></i></div>
+    <p class="profil-lengkap"><strong>${persen}%</strong><span>${lengkap} / 5 data profil terisi</span></p>
+    <p>Profil yang lengkap bisa membantu kami memberikan rekomendasi yang lebih akurat.</p>
+    <p class="muted">${u.email} · ${u.peran === "vendor" ? "Vendor Kamera · " + u.toko : "Pelanggan Kamera"}</p>`;
+  document.querySelectorAll("[data-profil]").forEach((a) =>
+    a.classList.toggle("aktif", a.dataset.profil === tab));
+  const rekomendasi = semuaKamera().slice(0, 2).map((k) => `
+    <article class="hasil-kartu">
+      <div class="hasil-foto kecil">${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : ""}</div>
+      <div class="hasil-isi">
+        <div class="hasil-badge"><span class="badge-tersedia">Tersedia</span><span class="rating">★ 4.9</span></div>
+        <h3>${k.nama} ${k.wilayah}</h3>
+        <p class="muted">${k.spek}</p>
+        <p class="hasil-harga">${rupiah(k.harga)}<small>/hari</small></p>
+        <div class="btn-row"><button class="detail-link" data-profil-detail="${k.id}">Detail</button>
+        <button class="primary-btn" data-profil-booking="${k.id}">Booking</button></div>
+      </div>
+    </article>`).join("");
+  const daftarBooking = milik.length ? milik.map((b) => `
+    <article class="card" style="margin-bottom:14px"><h3>${b.kamera}</h3>
+    <p>${b.vendor} · ${b.mulai} s.d. ${b.selesai}</p>
+    <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong></p>
+    <span class="badge">${b.status}</span></article>`).join("")
+    : "<p>Belum ada data di sini.</p>";
+  const panel = {
+    "kamera-saya": `<h2>Kamera Saya</h2>
+      ${milik.length ? daftarBooking : `<h3 class="profil-besar">Kamu belum menyewa kamera</h3>
+      <p>Yuk, sewa di KeepCam atau masukkan kode dari vendor untuk aktifkan halaman ini! Coba cara sewa kamera modern dengan manfaat berikut ini.</p>
+      <p class="manfaat">🧾 <strong>Tagihan dan booking sewa tercatat rapi</strong></p>
+      <p class="manfaat">💵 <strong>KeepCam menjaga keamanan transaksi</strong></p>
+      <p class="manfaat">🪙 <strong>DP manual 50%, pelunasan di toko vendor</strong></p>`}
+      <button class="btn btn-block profil-cta" id="profil-mulai" type="button">Mulai cari dan sewa kamera</button>
+      <button class="btn btn-outline btn-block profil-cta" id="profil-kode" type="button">Masukkan kode dari vendor</button>
+      <h3 class="profil-rekomendasi">Rekomendasi kamera buat kamu</h3>
+      <div class="grid grid-2">${rekomendasi}</div>`,
+    "pengajuan": `<h2>Riwayat Pengajuan Sewa</h2>${daftarBooking}`,
+    "riwayat": `<h2>Riwayat Booking</h2>${daftarBooking}`,
+    "transaksi": `<h2>Riwayat Transaksi</h2>${milik.length ? milik.map((b) =>
+      `<p>DP ${b.kamera}: <strong>${rupiah(b.dp)}</strong> · ${b.status}</p>`).join("") : "<p>Belum ada transaksi.</p>"}`,
+    "poin": `<h2>Poin Saya</h2><p class="profil-besar">🪙 0 KeepPoin</p><p>Poin diskon sewa kamera. Yuk, kumpulin dari booking pertamamu!</p>`,
+    "voucher": `<h2>Voucher Saya</h2><p class="voucher-kode">Kode Voucher: <strong>MULAISEWA</strong></p>
+      <p>Diskon Rp35.000 untuk sewa pertamamu. Pakai saat booking.</p>
+      <button class="btn" id="profil-pakai-voucher" type="button">Pakai Voucher</button>`,
+    "verifikasi": `<h2>Verifikasi Akun</h2><p>Email <strong>${u.email}</strong> terdaftar sebagai ${u.peran === "vendor" ? "Vendor Kamera" : "Pelanggan Kamera"}.</p>
+      <p>KeepCam tidak menyimpan KTP, KTM, atau paspor. Verifikasi identitas dilakukan langsung di toko vendor saat serah terima.</p>`,
+    "pengaturan": `<h2>Pengaturan</h2>
+      <form id="form-pengaturan" class="card">
+        <label>Nama <input id="atur-nama" value="${u.nama}"></label>
+        ${u.peran === "vendor" ? `<label>Nama toko <input id="atur-toko" value="${u.toko}"></label>` : ""}
+        <button class="btn" type="submit">Simpan</button>
+      </form>`
+  };
+  $("#profil-panel").innerHTML = panel[tab] || panel["kamera-saya"];
+  tampilHalaman("profil");
+  const mulai = $("#profil-mulai"); if (mulai) mulai.onclick = () => { filterCari = "semua"; bukaHasilCari(); };
+  const kode = $("#profil-kode"); if (kode) kode.onclick = () => {
+    const k = prompt("Masukkan kode dari vendor:");
+    if (k) toast("Kode " + k + " diterima. Vendor akan mengonfirmasi booking kamu.");
+  };
+  const pakai = $("#profil-pakai-voucher"); if (pakai) pakai.onclick = () => { filterCari = "promo"; bukaHasilCari(); };
+  document.querySelectorAll("[data-profil-detail]").forEach((b) => b.onclick = () => bukaDetail(b.dataset.profilDetail));
+  document.querySelectorAll("[data-profil-booking]").forEach((b) => b.onclick = () => mintaBooking(b.dataset.profilBooking));
+  const formAtur = $("#form-pengaturan");
+  if (formAtur) formAtur.onsubmit = (e) => {
+    e.preventDefault();
+    u.nama = $("#atur-nama").value.trim() || u.nama;
+    const toko = $("#atur-toko"); if (toko) u.toko = toko.value.trim() || u.toko;
+    simpan("keepcam_pengguna", pengguna); renderAuthArea(); bukaProfil("pengaturan");
+    toast("Pengaturan disimpan.");
+  };
+}
+document.querySelectorAll("[data-profil]").forEach((a) => a.onclick = (e) => { e.preventDefault(); bukaProfil(a.dataset.profil); });
+$("#profil-logout").onclick = (e) => {
+  e.preventDefault(); sesi = null; simpan("keepcam_sesi", null);
+  renderAuthArea(); tampilHalaman("beranda"); toast("Kamu sudah logout. Sampai jumpa!");
+};
+
 // ---------- Nav setelah login ala Mamikos ----------
 $("#nav-favorit").onclick = (e) => { e.preventDefault(); toast("Favorit: kamera yang kamu bandingkan ada di katalog. Centang Bandingkan untuk menyimpannya di sini."); tampilHalaman("beranda"); };
 $("#nav-chat").onclick = (e) => { e.preventDefault(); toast("Chat dengan vendor: hubungi vendor langsung dari halaman Detail kamera."); };
@@ -636,6 +724,7 @@ $("#nav-notifikasi").onclick = (e) => {
 };
 const menuLainnya = $("#menu-lainnya"), dropdownLainnya = $("#dropdown-lainnya");
 menuLainnya.onclick = (e) => { e.preventDefault(); dropdownLainnya.classList.toggle("buka"); };
+$("#lain-profil").onclick = (e) => { e.preventDefault(); dropdownLainnya.classList.remove("buka"); bukaProfil(); };
 $("#lain-booking").onclick = (e) => { e.preventDefault(); dropdownLainnya.classList.remove("buka"); bukaBookingSaya(); };
 $("#lain-dasbor").onclick = (e) => { e.preventDefault(); dropdownLainnya.classList.remove("buka"); bukaDasbor(); };
 $("#lain-keluar").onclick = (e) => {

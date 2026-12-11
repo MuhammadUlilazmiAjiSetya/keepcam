@@ -312,3 +312,32 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 .nav-login{gap:30px}
 @media(max-width:760px){.modal-box{padding:26px 22px}.nav-login{display:none}}
 .nav-login{flex:none;justify-content:flex-end}
+/* Halaman Profil ala Mamikos */
+.breadcrumb{color:var(--muted);margin:6px 0 26px}
+.breadcrumb a{color:var(--muted)}
+.profil-layout{display:grid;grid-template-columns:360px 1fr;gap:34px;align-items:start;padding-bottom:80px}
+.profil-kartu{background:#fff;border-radius:16px;box-shadow:0 8px 28px rgba(23,43,75,.08);padding:24px;margin-bottom:22px}
+.profil-nama{display:flex;align-items:center;gap:16px}
+.profil-nama h2{font-size:24px;margin:0}
+.profil-panah{margin-left:auto;font-size:30px;color:var(--muted)}
+.avatar.besar{width:64px;height:64px;font-size:26px}
+.profil-bar{height:6px;background:#e8edf2;border-radius:99px;margin:20px 0 10px;overflow:hidden}
+.profil-bar i{display:block;height:100%;background:var(--orange);border-radius:99px}
+.profil-lengkap{display:flex;justify-content:space-between;margin:0 0 12px}
+.level-baru{background:#a21caf;color:#fff;font-size:11px;padding:3px 9px;border-radius:99px;vertical-align:middle}
+.poin-angka{float:right;font-weight:800}
+.profil-menu{display:flex;flex-direction:column}
+.profil-menu a{display:flex;align-items:center;gap:14px;padding:20px 6px;border-bottom:1px solid var(--line);
+  color:#8a97a8;font-size:17px}
+.profil-menu a.aktif{color:var(--navy);font-weight:800}
+.profil-menu a:hover{color:var(--orange-dark)}
+.profil-menu a span{margin-left:auto;color:var(--navy);font-weight:700}
+.titik{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
+.profil-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:34px 40px}
+.profil-panel h2{font-family:"Plus Jakarta Sans",sans-serif;font-size:26px;margin:0 0 26px}
+.profil-besar{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(26px,3.4vw,38px);letter-spacing:-1px}
+.manfaat{font-size:17px;margin:26px 0}
+.profil-cta{width:100%;padding:17px;margin:12px 0;font-size:16px}
+.profil-rekomendasi{font-size:24px;margin:44px 0 22px}
+.voucher-kode{background:#6d28d9;color:#fff;display:inline-block;padding:12px 20px;border-radius:10px}
+@media(max-width:900px){.profil-layout{grid-template-columns:1fr}.profil-panel{padding:24px}}
