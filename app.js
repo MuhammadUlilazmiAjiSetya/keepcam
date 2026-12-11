@@ -385,29 +385,49 @@ document.querySelectorAll("[data-area]").forEach((a) => a.addEventListener("clic
   document.querySelectorAll(".city-chip").forEach((c) => c.classList.toggle("active", c.textContent.trim() === filterKota));
   renderKatalog();
 }));
-const promoCards = [...document.querySelectorAll("#promo-cards .promo-card")];
+// Carousel promo muter tanpa habis: 1-2-3-1-2-3 terus,
+// memakai salinan kartu terakhir di depan dan kartu pertama di belakang.
 const promoTrack = $("#promo-cards");
+const promoAsli = [...promoTrack.querySelectorAll(".promo-card")];
+const klonDepan = promoAsli[promoAsli.length - 1].cloneNode(true);
+const klonBelakang = promoAsli[0].cloneNode(true);
+klonDepan.setAttribute("aria-hidden", "true");
+klonBelakang.setAttribute("aria-hidden", "true");
+promoTrack.prepend(klonDepan);
+promoTrack.append(klonBelakang);
+const promoCards = [...promoTrack.querySelectorAll(".promo-card")];
 const dots = [...document.querySelectorAll(".dot")];
-let currentPromo = 0;
+let posisiPromo = 1; // posisi di track, 1..3 kartu asli, 0 dan 4 salinan
 let promoTimer = null;
-function showPromo(index) {
-  currentPromo = (index + promoCards.length) % promoCards.length;
-  promoCards.forEach((card, i) => card.classList.toggle("is-current", i === currentPromo));
-  dots.forEach((dot, i) => dot.classList.toggle("active", i === currentPromo));
-  const kartu = promoCards[currentPromo];
+function gambarPromo(animasi = true) {
+  promoCards.forEach((card, i) => card.classList.toggle("is-current", i === posisiPromo));
+  const asli = (posisiPromo - 1 + promoAsli.length) % promoAsli.length;
+  dots.forEach((dot, i) => dot.classList.toggle("active", i === asli));
+  const kartu = promoCards[posisiPromo];
   const wadah = promoTrack.parentElement;
   const geser = kartu.offsetLeft - (wadah.clientWidth - kartu.clientWidth) / 2;
+  promoTrack.style.transition = animasi ? "" : "none";
   promoTrack.style.transform = `translateX(${-geser}px)`;
+  if (!animasi) requestAnimationFrame(() => { promoTrack.style.transition = ""; });
 }
+function showPromo(arah) {
+  posisiPromo += arah;
+  gambarPromo(true);
+}
+promoTrack.addEventListener("transitionend", (e) => {
+  if (e.propertyName !== "transform") return;
+  if (posisiPromo === promoCards.length - 1) { posisiPromo = 1; gambarPromo(false); }
+  if (posisiPromo === 0) { posisiPromo = promoAsli.length; gambarPromo(false); }
+});
 function promoOtomatis() {
   clearInterval(promoTimer);
-  promoTimer = setInterval(() => showPromo(currentPromo + 1), 3500);
+  promoTimer = setInterval(() => showPromo(1), 3500);
 }
-$("#promo-prev").onclick = () => { showPromo(currentPromo - 1); promoOtomatis(); };
-$("#promo-next").onclick = () => { showPromo(currentPromo + 1); promoOtomatis(); };
-dots.forEach((dot, i) => dot.onclick = () => { showPromo(i); promoOtomatis(); });
-window.addEventListener("resize", () => showPromo(currentPromo));
-requestAnimationFrame(() => { showPromo(1); promoOtomatis(); });
+$("#promo-prev").onclick = () => { showPromo(-1); promoOtomatis(); };
+$("#promo-next").onclick = () => { showPromo(1); promoOtomatis(); };
+dots.forEach((dot, i) => dot.onclick = () => { posisiPromo = i + 1; gambarPromo(true); promoOtomatis(); });
+window.addEventListener("resize", () => gambarPromo(false));
+requestAnimationFrame(() => { gambarPromo(false); promoOtomatis(); });
 $("#search-form").onsubmit = (e) => {
   e.preventDefault();
   renderKatalog();
