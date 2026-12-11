@@ -834,22 +834,28 @@ $("#search-form").onsubmit = (e) => {
   bukaHasilCari();
 };
 $("#search-input").addEventListener("input", renderKatalog);
-let tahapWizard = 1;
+let tahapWizard = 1, tahapIklan = 1, jenisIklan = "kamera", kodeOtp = "", otpTimer = null;
 function tampilTahapWizard(tahap) {
   tahapWizard = tahap;
   document.querySelectorAll(".wizard-tahap").forEach((el) =>
     el.hidden = Number(el.dataset.tahap) !== tahap);
-  document.querySelectorAll("#wizard-langkah li").forEach((li, i) =>
+  window.scrollTo(0, 0);
+}
+function tampilTahapIklan(tahap) {
+  tahapIklan = tahap;
+  document.querySelectorAll(".iklan-tahap").forEach((el) =>
+    el.hidden = Number(el.dataset.iklan) !== tahap);
+  document.querySelectorAll("#iklan-langkah li").forEach((li, i) =>
     li.classList.toggle("aktif", i + 1 <= tahap));
-  $("#wv-kembali").hidden = tahap === 1 || tahap === 4;
-  $("#wv-lanjut").textContent = tahap === 3 ? "Daftarkan Toko" : tahap === 4 ? "Ke Dasbor Vendor" : "Lanjut";
-  $("#wv-error").textContent = "";
+  $("#ik-kembali").hidden = tahap === 1;
+  $("#ik-lanjut").textContent = tahap === 3 ? "Terbitkan Iklan" : "Berikutnya";
+  $("#ik-error").textContent = "";
   if (tahap === 3) {
-    $("#wv-ringkasan").innerHTML =
-      `<p><strong>${$("#wv-toko").value}</strong> · ${$("#wv-nama").value}</p>
-       <p>${$("#wv-alamat").value}, ${$("#wv-wilayah").value}</p>
-       <p>${$("#wv-email").value} · ${$("#wv-kontak").value}${$("#wv-jam").value ? " · " + $("#wv-jam").value : ""}</p>
-       ${$("#wv-deskripsi").value ? `<p>${$("#wv-deskripsi").value}</p>` : ""}`;
+    const fasilitas = [...document.querySelectorAll(".fasilitas-grid input:checked")].map((c) => c.value);
+    $("#ik-ringkasan").innerHTML =
+      `<p><strong>${$("#ik-nama").value}</strong> · ${rupiah(Number($("#ik-harga").value) || 0)}/hari</p>
+       <p>${$("#ik-toko").value} · ${$("#ik-alamat").value}, ${$("#ik-wilayah").value}</p>
+       ${fasilitas.length ? `<p>Fasilitas: ${fasilitas.join(", ")}</p>` : ""}`;
   }
   window.scrollTo(0, 0);
 }
@@ -858,33 +864,84 @@ const bukaDaftarVendor = () => {
   tampilTahapWizard(1);
   tampilHalaman("daftar-vendor");
 };
-$("#wv-kembali").onclick = () => tampilTahapWizard(Math.max(1, tahapWizard - 1));
-$("#form-wizard-vendor").onsubmit = (e) => {
+$("#form-daftar-vendor").onsubmit = (e) => {
   e.preventDefault();
-  const wajib = tahapWizard === 1 ? ["wv-nama", "wv-email", "wv-sandi", "wv-toko"]
-    : tahapWizard === 2 ? ["wv-alamat", "wv-kontak"] : [];
+  const nama = $("#wv-nama").value.trim(), hp = $("#wv-hp").value.trim();
+  const email = $("#wv-email").value.trim().toLowerCase() || hp.replace(/\D/g, "") + "@keepcam.local";
+  if (!nama || !hp) { $("#wv-error").textContent = "Nama lengkap dan nomor handphone wajib diisi."; return; }
+  if ($("#wv-sandi").value.length < 8) { $("#wv-error").textContent = "Password minimal 8 karakter."; return; }
+  if ($("#wv-sandi").value !== $("#wv-sandi2").value) { $("#wv-error").textContent = "Ulangi password tidak sama."; return; }
+  if (!$("#wv-setuju").checked) { $("#wv-error").textContent = "Centang persetujuan Syarat dan Ketentuan dulu ya."; return; }
+  if (pengguna.some((u) => u.email === email)) { $("#wv-error").textContent = "Akun ini sudah terdaftar, silakan masuk sebagai Vendor."; return; }
+  pengguna.push({ nama, email, sandi: $("#wv-sandi").value, peran: "vendor",
+    toko: "", kontak: hp, statusVerifikasi: "Menunggu verifikasi" });
+  simpan("keepcam_pengguna", pengguna);
+  sesi = email; simpan("keepcam_sesi", sesi); renderAuthArea();
+  kodeOtp = String(Math.floor(1000 + Math.random() * 9000));
+  $("#otp-nomor").textContent = "********" + hp.replace(/\D/g, "").slice(-4);
+  $("#otp-demo").textContent = "Prototipe: kode demo kamu " + kodeOtp + " (di versi asli dikirim via WhatsApp).";
+  document.querySelectorAll(".otp-kotak input").forEach((i) => i.value = "");
+  let detik = 60;
+  const tunggu = $("#otp-tunggu");
+  clearInterval(otpTimer);
+  const gambarTunggu = () => tunggu.innerHTML = detik > 0
+    ? `Tunggu <strong>${detik} detik</strong> untuk kirim ulang kode.`
+    : `<a href="#" id="otp-kirim-ulang">Kirim ulang kode</a>`;
+  gambarTunggu();
+  otpTimer = setInterval(() => { detik--; gambarTunggu(); if (detik <= 0) clearInterval(otpTimer); }, 1000);
+  tampilTahapWizard(2);
+  document.querySelector(".otp-kotak input").focus();
+};
+document.querySelectorAll(".otp-kotak input").forEach((input, i, semua) => {
+  input.oninput = () => { input.value = input.value.replace(/\D/g, ""); if (input.value && semua[i + 1]) semua[i + 1].focus(); };
+});
+$("#otp-kembali").onclick = () => tampilTahapWizard(1);
+$("#otp-verifikasi").onclick = () => {
+  const isi = [...document.querySelectorAll(".otp-kotak input")].map((i) => i.value).join("");
+  if (isi !== kodeOtp) { $("#otp-error").textContent = "Kode verifikasi salah, periksa lagi ya."; return; }
+  clearInterval(otpTimer);
+  const u = akun(); if (u) { u.statusVerifikasi = "Terverifikasi"; simpan("keepcam_pengguna", pengguna); }
+  tampilTahapWizard(3);
+};
+document.querySelectorAll("[data-jenis]").forEach((b) => b.onclick = () => {
+  jenisIklan = b.dataset.jenis;
+  document.querySelectorAll("[data-jenis]").forEach((x) => x.classList.toggle("aktif", x === b));
+  $("#buat-iklan").textContent = jenisIklan === "kamera" ? "Buat Iklan Kamera" : "Buat Iklan Lensa & Aksesori";
+});
+$("#buat-iklan").onclick = () => {
+  $("#iklan-judul").textContent = jenisIklan === "kamera" ? "Tambah Iklan Kamera" : "Tambah Iklan Lensa & Aksesori";
+  document.querySelectorAll("#iklan-langkah li")[1].childNodes[1].textContent =
+    jenisIklan === "kamera" ? " Unit Kamera" : " Unit Aksesori";
+  $("#ik-nama-label").firstChild.textContent = jenisIklan === "kamera" ? "Nama Kamera " : "Nama Barang ";
+  $("#ik-kategori-wrap").hidden = jenisIklan !== "aksesori";
+  tampilTahapWizard(4); tampilTahapIklan(1);
+};
+$("#iklan-kembali").onclick = () => tampilTahapWizard(3);
+$("#ik-cari-alamat").onclick = () => { $("#peta-toko").hidden = false; };
+$("#ik-patokan").oninput = (e) => $("#ik-patokan-angka").textContent = e.target.value.length + " / 500";
+$("#ik-kembali").onclick = () => tampilTahapIklan(Math.max(1, tahapIklan - 1));
+$("#form-iklan").onsubmit = (e) => {
+  e.preventDefault();
+  const wajib = tahapIklan === 1 ? ["ik-toko", "ik-alamat"] : tahapIklan === 2 ? ["ik-nama", "ik-harga"] : [];
   const kosong = wajib.find((id) => !document.getElementById(id).value.trim());
-  if (kosong) { $("#wv-error").textContent = "Lengkapi dulu kolom yang wajib diisi."; document.getElementById(kosong).focus(); return; }
-  if (tahapWizard === 1 && pengguna.some((u) => u.email === $("#wv-email").value.trim().toLowerCase())) {
-    $("#wv-error").textContent = "Email sudah terdaftar, silakan masuk sebagai Vendor."; return;
-  }
-  if (tahapWizard < 3) { tampilTahapWizard(tahapWizard + 1); return; }
-  if (tahapWizard === 3) {
-    if (!$("#wv-setuju").checked) { $("#wv-error").textContent = "Centang persetujuan syarat dan ketentuan dulu ya."; return; }
-    const email = $("#wv-email").value.trim().toLowerCase();
-    pengguna.push({
-      nama: $("#wv-nama").value.trim(), email, sandi: $("#wv-sandi").value,
-      peran: "vendor", toko: $("#wv-toko").value.trim(),
-      alamat: $("#wv-alamat").value.trim(), wilayah: $("#wv-wilayah").value,
-      kontak: $("#wv-kontak").value.trim(), jam: $("#wv-jam").value.trim(),
-      deskripsi: $("#wv-deskripsi").value.trim(), statusVerifikasi: "Terverifikasi",
-    });
-    simpan("keepcam_pengguna", pengguna);
-    sesi = email; simpan("keepcam_sesi", sesi); renderAuthArea();
-    $("#wv-selesai").textContent = `Selamat, ${$("#wv-toko").value.trim()} di ${$("#wv-wilayah").value} sudah terdaftar sebagai vendor KeepCam dan kamu sudah login.`;
-    tampilTahapWizard(4);
-    return;
-  }
+  if (kosong) { $("#ik-error").textContent = "Lengkapi dulu kolom yang wajib diisi."; document.getElementById(kosong).focus(); return; }
+  if (tahapIklan < 3) { tampilTahapIklan(tahapIklan + 1); return; }
+  const u = akun();
+  u.toko = $("#ik-toko").value.trim(); u.alamat = $("#ik-alamat").value.trim();
+  u.wilayah = $("#ik-wilayah").value; u.jam = $("#ik-jam").value.trim();
+  simpan("keepcam_pengguna", pengguna);
+  const fasilitas = [...document.querySelectorAll(".fasilitas-grid input:checked")].map((c) => c.value);
+  const barang = {
+    id: (jenisIklan === "kamera" ? "v" : "a") + Date.now(), pemilik: sesi,
+    nama: $("#ik-nama").value.trim(), harga: Number($("#ik-harga").value),
+    vendor: u.toko, wilayah: u.wilayah, alamat: u.alamat,
+    spek: [$("#ik-spek").value.trim(), fasilitas.join(", ")].filter(Boolean).join(" · ") || "-",
+    tersedia: true, gambar: $("#ik-foto").value.trim() ||
+      "https://images.pexels.com/photos/37202132/pexels-photo-37202132.jpeg",
+  };
+  if (jenisIklan === "kamera") { kameraVendor.push(barang); simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); }
+  else { barang.kategori = $("#ik-kategori").value; aksesoriVendor.push(barang); simpan("keepcam_aksesori_vendor", aksesoriVendor); }
+  toast("Iklan berhasil diterbitkan!");
   bukaDasbor();
 };
 $("#btn-daftar-toko").onclick = bukaDaftarVendor;

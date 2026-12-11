@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-<link rel="stylesheet" href="styles.css?v=1797014369">
+<link rel="stylesheet" href="styles.css?v=1797014474">
 </head>
 <body>
 <div class="topbar">
@@ -442,51 +442,113 @@
   </div>
 </section>
 
-<!-- PENDAFTARAN VENDOR -->
+<!-- PENDAFTARAN VENDOR ALA MAMIKOS -->
 <section id="page-daftar-vendor" class="page section" hidden>
   <div class="wrap wizard-wrap">
-    <p class="breadcrumb"><a href="#" data-nav="beranda">Home</a> <span>›</span> <strong>Daftar Vendor</strong></p>
-    <h1>Daftarkan Toko Anda di KeepCam</h1>
-    <p class="muted">Promosikan kamera, lensa, dan aksesori toko kamu ke pelanggan di DIY. Lengkapi langkah berikut ini.</p>
-    <ol class="wizard-langkah" id="wizard-langkah">
-      <li class="aktif"><span>1</span> Akun</li>
-      <li><span>2</span> Data Toko</li>
-      <li><span>3</span> Verifikasi</li>
-      <li><span>4</span> Selesai</li>
-    </ol>
-    <form id="form-wizard-vendor" class="card wizard-kartu" novalidate>
-      <div class="wizard-tahap" data-tahap="1">
-        <h2>Langkah 1: Akun Vendor</h2>
-        <label>Nama pemilik <input id="wv-nama" required placeholder="Nama lengkap kamu"></label>
-        <label>Email <input id="wv-email" type="email" required placeholder="email@toko.com"></label>
-        <label>Kata sandi <input id="wv-sandi" type="password" required placeholder="Buat kata sandi"></label>
-        <label>Nama toko <input id="wv-toko" required placeholder="mis. Toko Kamera Jogja"></label>
+    <div class="wizard-tahap" data-tahap="1">
+      <button class="auth-kembali" type="button" data-nav="beranda" aria-label="Kembali">←</button>
+      <h1>Daftar Akun Vendor Kamera</h1>
+      <form id="form-daftar-vendor" class="wizard-form" novalidate>
+        <label>Nama Lengkap <input id="wv-nama" required placeholder="Masukkan nama lengkap sesuai identitas"></label>
+        <label>Nomor Handphone <input id="wv-hp" required placeholder="Isi dengan nomor handphone yang aktif"></label>
+        <label>Email (Opsional) <input id="wv-email" type="email" placeholder="Masukkan email untuk akun KeepCam"></label>
+        <label>Password <input id="wv-sandi" type="password" required placeholder="Minimal 8 karakter"></label>
+        <label>Ulangi Password <input id="wv-sandi2" type="password" required placeholder="Masukkan kembali password"></label>
+        <label class="wizard-setuju"><input type="checkbox" id="wv-setuju">
+          <span>Dengan klik Saya Setuju, saya menyatakan bahwa saya telah membaca dan menyetujui
+          <a href="#" data-nav="syarat">Syarat dan Ketentuan</a> serta Kebijakan Privasi KeepCam.</span></label>
+        <p class="error" id="wv-error"></p>
+        <button class="btn btn-block profil-cta" type="submit">Saya Setuju</button>
+      </form>
+    </div>
+
+    <div class="wizard-tahap" data-tahap="2" hidden>
+      <article class="otp-kartu">
+        <button class="auth-kembali" id="otp-kembali" type="button" aria-label="Kembali">←</button>
+        <h1>Verifikasi Nomor Handphone</h1>
+        <p>Nomor handphone ini telah terdaftar sebagai akun vendor kamera di KeepCam</p>
+        <p>Mohon isi kolom berikut dengan kode verifikasi yang kami kirimkan ke <strong id="otp-nomor"></strong> melalui WhatsApp.</p>
+        <p class="muted" id="otp-demo"></p>
+        <div class="otp-kotak">
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 1">
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 2">
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 3">
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 4">
+        </div>
+        <p class="error" id="otp-error"></p>
+        <p id="otp-tunggu"></p>
+        <button class="btn btn-block profil-cta" id="otp-verifikasi" type="button">Verifikasi</button>
+      </article>
+    </div>
+
+    <div class="wizard-tahap" data-tahap="3" hidden>
+      <div class="berhasil-layout">
+        <div class="berhasil-kiri">
+          <div class="berhasil-ikon">📷🎉</div>
+          <h1>Pendaftaran Akun Berhasil</h1>
+          <p>Yuk, saatnya membuat iklan di KeepCam agar dapat dikenal lebih luas lagi.</p>
+        </div>
+        <article class="card pilih-iklan">
+          <h2>Pilih Jenis Iklan</h2>
+          <button type="button" class="jenis-iklan aktif" data-jenis="kamera">📷 Kamera</button>
+          <button type="button" class="jenis-iklan" data-jenis="aksesori">🔭 Lensa &amp; Aksesori</button>
+          <button class="btn btn-block profil-cta" id="buat-iklan" type="button">Buat Iklan Kamera</button>
+        </article>
       </div>
-      <div class="wizard-tahap" data-tahap="2" hidden>
-        <h2>Langkah 2: Data Toko</h2>
-        <label>Alamat toko <input id="wv-alamat" required placeholder="mis. Jl. Malioboro No. 10"></label>
-        <label>Wilayah <select id="wv-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
-        <label>Nomor kontak / WhatsApp <input id="wv-kontak" required placeholder="mis. 081234567890"></label>
-        <label>Jam operasional <input id="wv-jam" placeholder="mis. 08.00-21.00 WIB"></label>
-        <label>Deskripsi toko <textarea id="wv-deskripsi" rows="3" placeholder="Ceritakan toko dan unit yang kamu sewakan"></textarea></label>
-      </div>
-      <div class="wizard-tahap" data-tahap="3" hidden>
-        <h2>Langkah 3: Verifikasi</h2>
-        <div id="wv-ringkasan" class="wizard-ringkasan"></div>
-        <p class="muted">KeepCam tidak meminta upload KTP, KTM, atau paspor. Verifikasi identitas dan serah terima unit dilakukan langsung di toko kamu.</p>
-        <label class="wizard-setuju"><input type="checkbox" id="wv-setuju"> Saya menyetujui Syarat dan Ketentuan Layanan untuk Vendor KeepCam.</label>
-      </div>
-      <div class="wizard-tahap" data-tahap="4" hidden>
-        <h2>🎉 Toko kamu terdaftar!</h2>
-        <p id="wv-selesai"></p>
-        <p>Langkah berikutnya: tambahkan kamera, lensa, dan aksesori pertamamu di Dasbor Vendor, lalu promosikan lewat Promo Ngebut.</p>
-      </div>
-      <p class="error" id="wv-error"></p>
-      <div class="btn-row wizard-tombol">
-        <button class="btn btn-outline" id="wv-kembali" type="button" hidden>Kembali</button>
-        <button class="btn" id="wv-lanjut" type="submit">Lanjut</button>
-      </div>
-    </form>
+    </div>
+
+    <div class="wizard-tahap" data-tahap="4" hidden>
+      <button class="auth-kembali" id="iklan-kembali" type="button" aria-label="Kembali">←</button>
+      <h1 id="iklan-judul">Tambah Iklan Kamera</h1>
+      <ol class="wizard-langkah" id="iklan-langkah">
+        <li class="aktif"><span>1</span> Data Toko</li>
+        <li><span>2</span> Unit Kamera</li>
+        <li><span>3</span> Foto &amp; Fasilitas</li>
+      </ol>
+      <form id="form-iklan" class="wizard-form" novalidate>
+        <div class="iklan-tahap" data-iklan="1">
+          <label>Nama Toko <span class="muted">Tulis tanpa nama kecamatan dan kota</span>
+            <input id="ik-toko" required placeholder="Masukkan nama toko kamu"></label>
+          <label>Alamat Toko
+            <span class="alamat-cari"><input id="ik-alamat" required placeholder="Cari Lokasi atau Alamat">
+            <button type="button" id="ik-cari-alamat">Cari</button></span></label>
+          <div class="peta-toko" id="peta-toko" hidden>
+            <iframe title="Peta alamat toko" loading="lazy"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=110.30%2C-7.85%2C110.45%2C-7.75&layer=mapnik&marker=-7.8014%2C110.3649"></iframe>
+            <p class="muted">💡 Periksa dan lengkapi alamat dengan nama jalan &amp; nomor rumah (jika ada) serta RT/RW.</p>
+          </div>
+          <label>Wilayah <select id="ik-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
+          <label>Patokan Alamat (opsional)
+            <textarea id="ik-patokan" rows="3" maxlength="500" placeholder="Catatan: Jika toko tidak punya nomor/nama jalan, wajib tulis keterangan di sini."></textarea></label>
+          <p class="muted" id="ik-patokan-angka">0 / 500</p>
+        </div>
+        <div class="iklan-tahap" data-iklan="2" hidden>
+          <label id="ik-nama-label">Nama Kamera <input id="ik-nama" required placeholder="mis. Sony A7 III"></label>
+          <label id="ik-kategori-wrap" hidden>Kategori <select id="ik-kategori"><option>Lensa</option><option>Baterai</option><option>Gimbal</option><option>Memori</option><option>Tripod</option></select></label>
+          <label>Harga per hari (Rp) <input id="ik-harga" type="number" min="1" required placeholder="mis. 150000"></label>
+          <label>Spesifikasi <input id="ik-spek" placeholder="mis. Full frame 24.2MP, video 4K"></label>
+          <label>Jam operasional toko <input id="ik-jam" placeholder="mis. 08.00-21.00 WIB"></label>
+        </div>
+        <div class="iklan-tahap" data-iklan="3" hidden>
+          <label>Foto unit (URL, opsional) <input id="ik-foto" placeholder="https://..."></label>
+          <p><strong>Fasilitas &amp; kelengkapan</strong></p>
+          <div class="fasilitas-grid">
+            <label><input type="checkbox" value="Tas kamera"> Tas kamera</label>
+            <label><input type="checkbox" value="Baterai cadangan"> Baterai cadangan</label>
+            <label><input type="checkbox" value="Memori"> Memori</label>
+            <label><input type="checkbox" value="Charger"> Charger</label>
+            <label><input type="checkbox" value="Tripod"> Tripod</label>
+            <label><input type="checkbox" value="Antar-jemput"> Antar-jemput</label>
+          </div>
+          <div id="ik-ringkasan" class="wizard-ringkasan"></div>
+        </div>
+        <p class="error" id="ik-error"></p>
+        <div class="btn-row wizard-tombol">
+          <button class="btn btn-outline" id="ik-kembali" type="button" hidden>Kembali</button>
+          <button class="btn" id="ik-lanjut" type="submit">Berikutnya</button>
+        </div>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -592,6 +654,6 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797014369"></script>
+<script src="app.js?v=1797014474"></script>
 </body>
 </html>
