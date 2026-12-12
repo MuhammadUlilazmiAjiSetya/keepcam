@@ -21,6 +21,7 @@ let aksesoriVendor = baca("keepcam_aksesori_vendor", []);
 let banding = new Set();
 let pendingBookingId = null; // kamera yang mau di-booking sebelum login
 let modeAuth = "masuk";
+let carouselPromoSiap = false; // carousel promo baru siap setelah inisialisasi di bawah
 
 const akun = () => pengguna.find((u) => u.email === sesi) || null;
 const semuaKamera = () => [...KAMERA_BAWAAN, ...kameraVendor];
@@ -36,6 +37,16 @@ function tampilHalaman(nama) {
   document.querySelectorAll(".page").forEach((p) => (p.hidden = true));
   $("#page-" + nama).hidden = false;
   window.scrollTo(0, 0);
+  // Carousel promo hanya jalan di beranda. Kalau halaman disembunyikan,
+  // lebar wadahnya 0 dan posisi carousel bisa rusak, jadi timer dihentikan
+  // di luar beranda dan digambar ulang saat kembali ke beranda.
+  if (carouselPromoSiap) {
+    if (nama === "beranda") {
+      requestAnimationFrame(() => { gambarPromo(false); promoOtomatis(); });
+    } else {
+      clearInterval(promoTimer);
+    }
+  }
 }
 
 // ---------- Auth ----------
@@ -807,25 +818,45 @@ const promoCards = [...promoTrack.querySelectorAll(".promo-card")];
 const dots = [...document.querySelectorAll(".dot")];
 let posisiPromo = 1; // posisi di track, 1..3 kartu asli, 0 dan 4 salinan
 let promoTimer = null;
+let promoWrapTimer = null;
 function gambarPromo(animasi = true) {
+  // Jaga posisi tetap di rentang salinan, apa pun yang terjadi sebelumnya.
+  // Tanpa ini, posisi bisa lari melewati kartu terakhir kalau transitionend
+  // tidak terpicu, lalu tidak ada kartu yang is-current dan semua jadi pudar.
+  if (posisiPromo >= promoCards.length) posisiPromo = 1;
+  if (posisiPromo < 0) posisiPromo = promoAsli.length;
   promoCards.forEach((card, i) => card.classList.toggle("is-current", i === posisiPromo));
   const asli = (posisiPromo - 1 + promoAsli.length) % promoAsli.length;
   dots.forEach((dot, i) => dot.classList.toggle("active", i === asli));
   const kartu = promoCards[posisiPromo];
   const wadah = promoTrack.parentElement;
+  if (!kartu || !wadah || wadah.clientWidth === 0) return;
   const geser = kartu.offsetLeft - (wadah.clientWidth - kartu.clientWidth) / 2;
   promoTrack.style.transition = animasi ? "" : "none";
   promoTrack.style.transform = `translateX(${-geser}px)`;
   if (!animasi) requestAnimationFrame(() => { promoTrack.style.transition = ""; });
 }
-function showPromo(arah) {
-  posisiPromo += arah;
-  gambarPromo(true);
-}
-promoTrack.addEventListener("transitionend", (e) => {
-  if (e.propertyName !== "transform") return;
+function bungkusPromo() {
   if (posisiPromo === promoCards.length - 1) { posisiPromo = 1; gambarPromo(false); }
   if (posisiPromo === 0) { posisiPromo = promoAsli.length; gambarPromo(false); }
+}
+function showPromo(arah) {
+  const wadah = promoTrack.parentElement;
+  // Jangan maju saat beranda disembunyikan atau tab tidak aktif:
+  // transisinya tidak jalan, transitionend tidak terpicu, dan posisi lari.
+  if (document.hidden || !wadah || wadah.clientWidth === 0) return;
+  posisiPromo += arah;
+  if (posisiPromo > promoCards.length - 1) posisiPromo = 1;
+  if (posisiPromo < 0) posisiPromo = promoAsli.length;
+  gambarPromo(true);
+  // Jaring pengaman kalau transitionend tetap tidak terpicu.
+  clearTimeout(promoWrapTimer);
+  promoWrapTimer = setTimeout(bungkusPromo, 900);
+}
+promoTrack.addEventListener("transitionend", (e) => {
+  // Abaikan transisi kartu anak yang menggelembung ke track.
+  if (e.target !== promoTrack || e.propertyName !== "transform") return;
+  bungkusPromo();
 });
 function promoOtomatis() {
   clearInterval(promoTimer);
@@ -835,7 +866,10 @@ $("#promo-prev").onclick = () => { showPromo(-1); promoOtomatis(); };
 $("#promo-next").onclick = () => { showPromo(1); promoOtomatis(); };
 dots.forEach((dot, i) => dot.onclick = () => { posisiPromo = i + 1; gambarPromo(true); promoOtomatis(); });
 window.addEventListener("resize", () => gambarPromo(false));
-requestAnimationFrame(() => { gambarPromo(false); promoOtomatis(); });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) requestAnimationFrame(() => gambarPromo(false));
+});
+requestAnimationFrame(() => { gambarPromo(false); promoOtomatis(); carouselPromoSiap = true; });
 $("#search-form").onsubmit = (e) => {
   e.preventDefault();
   renderKatalog();
