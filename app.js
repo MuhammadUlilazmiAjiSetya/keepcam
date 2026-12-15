@@ -58,6 +58,10 @@ function tampilHalaman(nama) {
 // ---------- Auth ----------
 function renderAuthArea() {
   const u = akun();
+  const vendor = u?.peran === "vendor";
+  document.body.classList.toggle("mode-vendor", !!vendor);
+  document.querySelectorAll(".nav-vendor").forEach((a) => (a.hidden = !vendor));
+  const chat = $("#nav-chat"); if (chat) chat.textContent = vendor ? "Chat Pelanggan" : "Chat";
   const navLogin = $("#nav-setelah-login");
   const navTamu = document.querySelector(".desktop-nav:not(.nav-login)");
   if (u) {
@@ -166,6 +170,7 @@ function wajibLogin(aksi) {
 }
 
 function mintaBooking(id) {
+  if (akun()?.peran === "vendor") { toast("Akun vendor fokus mengelola toko. Booking masuk ada di Dasbor Bisnis."); bukaDasbor(); return; }
   if (!akun()) { pendingBookingId = id; wajibLogin(() => {}); return; }
   bukaBooking(id);
 }
@@ -338,6 +343,7 @@ function bukaBooking(id) {
 }
 
 function bukaBookingSaya() {
+  if (akun()?.peran === "vendor") { bukaDasbor(); return; }
   const milik = bookings.filter((b) => b.email === sesi);
   $("#daftar-booking").innerHTML = milik.length ? milik.map((b) => `
     <article class="card" style="margin-bottom:14px">
@@ -356,31 +362,61 @@ function bukaBookingSaya() {
 // ---------- Dasbor vendor ----------
 function bukaDasbor() {
   const u = akun();
+  if (!u || u.peran !== "vendor") { bukaAuth("masuk", "", "vendor"); return; }
   const kameraSaya = kameraVendor.filter((k) => k.pemilik === sesi);
   const aksesoriSaya = aksesoriVendor.filter((a) => a.pemilik === sesi);
+  const kameraToko = KAMERA_BAWAAN.filter((k) => k.vendor === u.toko);
   const bookingMasuk = bookings.filter((b) => b.vendor === u.toko);
+  const perluTindakan = bookingMasuk.filter((b) => ["Menunggu verifikasi DP", "DP dibayar di toko"].includes(b.status));
+  const dpMasuk = bookingMasuk.filter((b) => ["DP terkonfirmasi", "Sedang disewa", "Selesai"].includes(b.status))
+    .reduce((s, b) => s + b.dp, 0);
+  const nilaiBooking = bookingMasuk.filter((b) => b.status !== "Ditolak").reduce((s, b) => s + b.total, 0);
+  const produkAktif = kameraToko.length + kameraSaya.filter((k) => k.tersedia).length + aksesoriSaya.filter((a) => a.tersedia).length;
+  const aksiBooking = (b) => {
+    if (["Menunggu verifikasi DP", "DP dibayar di toko"].includes(b.status))
+      return `<div class="btn-row"><button class="btn" data-konfirmasi="${b.id}">Konfirmasi DP</button>
+        <button class="btn btn-outline" data-tolak="${b.id}">Tolak</button></div>`;
+    if (b.status === "Menunggu pembayaran DP")
+      return `<div class="btn-row"><button class="btn btn-outline" data-tolak="${b.id}">Tolak Booking</button></div>
+        <p class="muted">Menunggu pelanggan membayar DP.</p>`;
+    if (b.status === "DP terkonfirmasi")
+      return `<div class="btn-row"><button class="btn" data-diambil="${b.id}">Kamera Sudah Diambil</button></div>`;
+    if (b.status === "Sedang disewa")
+      return `<div class="btn-row"><button class="btn" data-selesai="${b.id}">Kamera Sudah Kembali</button></div>`;
+    return "";
+  };
   $("#dasbor-isi").innerHTML = `
-    <div class="grid grid-3">
-      <article class="card"><h3>${u.toko}</h3><p class="muted">Toko kamu · Paket ${u.paket || "Gratis"}</p>
-      <button class="btn btn-outline" id="dasbor-harga" type="button">Lihat Harga Promosi</button></article>
-      <article class="card"><h3>${kameraSaya.length}</h3><p class="muted">Kamera kamu di katalog</p></article>
-      <article class="card"><h3>${aksesoriSaya.length}</h3><p class="muted">Lensa &amp; aksesori kamu</p></article>
-      <article class="card"><h3>${bookingMasuk.length}</h3><p class="muted">Booking masuk</p></article>
+    <div class="vendor-hero">
+      <span class="eyebrow-vendor">Pusat Bisnis Vendor</span>
+      <h2>${u.toko}</h2>
+      <p>Paket ${u.paket || "Gratis"} · Kelola booking, produk, pendapatan, dan promosi tokomu dari sini.</p>
+      <div class="vendor-aksi">
+        <button class="btn" type="button" id="vendor-tambah-produk">+ Tambah Produk</button>
+        <button class="btn btn-outline" type="button" id="dasbor-harga">Promosikan Toko</button>
+        <button class="btn btn-outline" type="button" id="vendor-pratinjau">Lihat Tampilan Toko</button>
+      </div>
     </div>
-    <h2>Booking masuk</h2>
+    <div class="grid grid-3">
+      <article class="card stat-bisnis"><h3>${rupiah(dpMasuk)}</h3><p class="muted">DP terkonfirmasi masuk</p></article>
+      <article class="card stat-bisnis"><h3>${rupiah(nilaiBooking)}</h3><p class="muted">Nilai semua booking masuk</p></article>
+      <article class="card stat-bisnis"><h3>${perluTindakan.length}</h3><p class="muted">Booking perlu tindakan</p></article>
+      <article class="card stat-bisnis"><h3>${bookingMasuk.length}</h3><p class="muted">Total booking masuk</p></article>
+      <article class="card stat-bisnis"><h3>${produkAktif}</h3><p class="muted">Produk aktif di katalog</p></article>
+      <article class="card stat-bisnis"><h3>${u.paket || "Gratis"}</h3><p class="muted">Paket promosi toko</p></article>
+    </div>
+    <h2 id="vendor-booking">Booking masuk</h2>
     ${bookingMasuk.length ? bookingMasuk.map((b) => `
       <article class="card" style="margin-bottom:14px">
-        <h3>${b.kamera}</h3><p>${b.email} · ${b.mulai} s.d. ${b.selesai}</p>
+        <h3>${b.kamera}</h3><p>Pelanggan ${b.email} · ${b.mulai} s.d. ${b.selesai}</p>
         <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong>${b.metodeBayar ? " · Bayar via " + b.metodeBayar : ""}</p>
         <span class="badge">${b.status}</span>
-        ${b.status === "Menunggu verifikasi DP" ? `<div class="btn-row"><button class="btn" data-konfirmasi="${b.id}">Konfirmasi DP</button></div>` : ""}
-      </article>`).join("") : "<p>Belum ada booking masuk.</p>"}
-    ${KAMERA_BAWAAN.filter((k) => k.vendor === u.toko).length ? `
-    <h2>Kamera toko di katalog</h2>
-    ${KAMERA_BAWAAN.filter((k) => k.vendor === u.toko).map((k) => `
+        ${aksiBooking(b)}
+      </article>`).join("") : "<p>Belum ada booking masuk. Tambah produk dan promosikan tokomu agar pelanggan menemukanmu.</p>"}
+    <h2 id="vendor-produk">Produk saya</h2>
+    ${kameraToko.map((k) => `
       <article class="card" style="margin-bottom:14px"><h3>${k.nama}</h3>
-      <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span> · ${k.wilayah} · ${k.alamat}</p></article>`).join("")}` : ""}
-    <h2>Kamera saya</h2>
+      <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span> · ${k.wilayah} · ${k.alamat}</p>
+      <span class="badge">Tampil di katalog</span></article>`).join("")}
     ${kameraSaya.map((k) => `
       <article class="card" style="margin-bottom:14px"><h3>${k.nama}</h3>
       <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span> · ${k.wilayah} · ${k.tersedia ? "Tersedia" : "Tidak tersedia"}</p>
@@ -388,16 +424,7 @@ function bukaDasbor() {
         <button class="btn btn-outline" data-ubah-harga="${k.id}">Ubah Harga</button>
         <button class="btn btn-outline" data-ubah-status="${k.id}">${k.tersedia ? "Tandai Tidak Tersedia" : "Tandai Tersedia"}</button>
         <button class="btn btn-outline" data-hapus="${k.id}">Hapus</button>
-      </div></article>`).join("") || "<p>Belum ada kamera. Tambahkan di bawah.</p>"}
-    <h2>Tambah kamera</h2>
-    <form id="form-kamera" class="card">
-      <label>Nama kamera <input id="km-nama" required placeholder="mis. Sony A7 III"></label>
-      <label>Harga per hari (Rp) <input id="km-harga" type="number" min="1" required></label>
-      <label>Wilayah <select id="km-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
-      <label>Spesifikasi <input id="km-spek" placeholder="mis. Full frame 24.2MP"></label>
-      <button class="btn" type="submit">Tambah ke Katalog</button>
-    </form>
-    <h2>Lensa &amp; aksesori saya</h2>
+      </div></article>`).join("")}
     ${aksesoriSaya.map((a) => `
       <article class="card" style="margin-bottom:14px"><h3>${a.nama}</h3>
       <p class="harga">${rupiah(a.harga)}<span class="muted">/hari</span> · ${a.kategori} · ${a.wilayah} · ${a.tersedia ? "Tersedia" : "Tidak tersedia"}</p>
@@ -405,7 +432,16 @@ function bukaDasbor() {
         <button class="btn btn-outline" data-ubah-harga-aksesori="${a.id}">Ubah Harga</button>
         <button class="btn btn-outline" data-ubah-status-aksesori="${a.id}">${a.tersedia ? "Tandai Tidak Tersedia" : "Tandai Tersedia"}</button>
         <button class="btn btn-outline" data-hapus-aksesori="${a.id}">Hapus</button>
-      </div></article>`).join("") || "<p>Belum ada lensa atau aksesori. Tambahkan di bawah.</p>"}
+      </div></article>`).join("")}
+    ${(!kameraToko.length && !kameraSaya.length && !aksesoriSaya.length) ? "<p>Belum ada produk. Tambahkan kamera pertamamu di bawah.</p>" : ""}
+    <h2 id="vendor-tambah">Tambah kamera</h2>
+    <form id="form-kamera" class="card">
+      <label>Nama kamera <input id="km-nama" required placeholder="mis. Sony A7 III"></label>
+      <label>Harga per hari (Rp) <input id="km-harga" type="number" min="1" required></label>
+      <label>Wilayah <select id="km-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
+      <label>Spesifikasi <input id="km-spek" placeholder="mis. Full frame 24.2MP"></label>
+      <button class="btn" type="submit">Tambah ke Katalog</button>
+    </form>
     <h2>Tambah lensa / aksesori</h2>
     <form id="form-aksesori" class="card">
       <label>Nama barang <input id="ak-nama" required placeholder="mis. Lensa Sony 50mm f/1.8"></label>
@@ -414,14 +450,49 @@ function bukaDasbor() {
       <label>Wilayah <select id="ak-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
       <label>Spesifikasi <input id="ak-spek" placeholder="mis. Mount Sony E, f/1.8"></label>
       <button class="btn" type="submit">Tambah ke Lensa &amp; Aksesori</button>
-    </form>`;
+    </form>
+    <h2 id="vendor-pertumbuhan">Pertumbuhan bisnis</h2>
+    <div class="tumbuh-grid">
+      <article class="tumbuh-kartu"><span>⚡</span><h3>Ikut Promo Ngebut</h3>
+        <p>Produk berlabel promo lebih sering diklik pelanggan yang berburu harga.</p>
+        <button class="btn btn-outline" type="button" id="tumbuh-promo">Lihat Harga Promosi</button></article>
+      <article class="tumbuh-kartu"><span>⭐</span><h3>Jadi Vendor Andalan</h3>
+        <p>Label andalan dan prioritas tampil membuat tokomu dipilih lebih dulu.</p>
+        <button class="btn btn-outline" type="button" id="tumbuh-andalan">Upgrade Paket</button></article>
+      <article class="tumbuh-kartu"><span>📷</span><h3>Perbanyak pilihan produk</h3>
+        <p>Tambah lensa, baterai, dan gimbal agar pelanggan sewa paket sekalian.</p>
+        <button class="btn btn-outline" type="button" id="tumbuh-produk">Tambah Produk</button></article>
+      <article class="tumbuh-kartu"><span>💬</span><h3>Respon booking cepat</h3>
+        <p>Konfirmasi DP segera agar pelanggan yakin dan tidak pindah ke toko lain.</p>
+        <button class="btn btn-outline" type="button" id="tumbuh-booking">Cek Booking Masuk</button></article>
+    </div>`;
   tampilHalaman("dasbor");
   const dh = $("#dasbor-harga"); if (dh) dh.onclick = () => tampilHalaman("harga-vendor");
 
-  document.querySelectorAll("[data-konfirmasi]").forEach((b) => (b.onclick = () => {
-    bookings.find((x) => x.id === b.dataset.konfirmasi).status = "DP terkonfirmasi";
-    simpan("keepcam_bookings", bookings); bukaDasbor(); toast("DP terkonfirmasi.");
+  const ubahStatusBooking = (id, status, pesan) => {
+    bookings.find((x) => x.id === id).status = status;
+    simpan("keepcam_bookings", bookings); bukaDasbor(); toast(pesan);
+  };
+  document.querySelectorAll("[data-konfirmasi]").forEach((b) => (b.onclick = () =>
+    ubahStatusBooking(b.dataset.konfirmasi, "DP terkonfirmasi", "DP terkonfirmasi. Kamera siap diambil pelanggan.")));
+  document.querySelectorAll("[data-tolak]").forEach((b) => (b.onclick = () => {
+    if (confirm("Tolak booking ini? Pelanggan akan melihat status Ditolak.")) ubahStatusBooking(b.dataset.tolak, "Ditolak", "Booking ditolak.");
   }));
+  document.querySelectorAll("[data-diambil]").forEach((b) => (b.onclick = () =>
+    ubahStatusBooking(b.dataset.diambil, "Sedang disewa", "Kamera ditandai sudah diambil pelanggan.")));
+  document.querySelectorAll("[data-selesai]").forEach((b) => (b.onclick = () =>
+    ubahStatusBooking(b.dataset.selesai, "Selesai", "Sewa selesai. Terima kasih!")));
+  const keTambah = () => document.getElementById("vendor-tambah")?.scrollIntoView({ behavior: "smooth" });
+  const tp = $("#vendor-tambah-produk"); if (tp) tp.onclick = keTambah;
+  const tprod = $("#tumbuh-produk"); if (tprod) tprod.onclick = keTambah;
+  const tpromo = $("#tumbuh-promo"); if (tpromo) tpromo.onclick = () => tampilHalaman("harga-vendor");
+  const tandalan = $("#tumbuh-andalan"); if (tandalan) tandalan.onclick = () => tampilHalaman("harga-vendor");
+  const tbooking = $("#tumbuh-booking"); if (tbooking) tbooking.onclick = () =>
+    document.getElementById("vendor-booking")?.scrollIntoView({ behavior: "smooth" });
+  const pratinjau = $("#vendor-pratinjau"); if (pratinjau) pratinjau.onclick = () => {
+    window.__pratinjauToko = true; tampilHalaman("beranda");
+    toast("Pratinjau tampilan pelanggan. Pencet Dasbor Bisnis untuk kembali.");
+  };
   document.querySelectorAll("[data-ubah-harga]").forEach((b) => (b.onclick = () => {
     const k = kameraVendor.find((x) => x.id === b.dataset.ubahHarga);
     const harga = Number(prompt("Harga baru per hari (Rp):", k.harga));
@@ -683,7 +754,8 @@ document.querySelectorAll("[data-syarat]").forEach((btn) => btn.onclick = () => 
 });
 
 // ---------- Halaman Profil ala Mamikos ----------
-function bukaProfil(tab = "kamera-saya") {
+function bukaProfil(tab = null) {
+  if (!tab) tab = akun()?.peran === "vendor" ? "pengaturan" : "kamera-saya";
   const u = akun(); if (!u) { bukaAuth("masuk"); return; }
   const milik = bookings.filter((b) => b.email === sesi);
   const lengkap = [u.nama, u.email, u.sandi, u.peran, u.toko || "pelanggan"].filter(Boolean).length;
@@ -798,7 +870,9 @@ $("#lain-keluar").onclick = (e) => {
 
 // ---------- Navigasi ----------
 document.querySelectorAll("[data-nav]").forEach((a) => (a.onclick = (e) => {
-  e.preventDefault(); tampilHalaman(a.dataset.nav);
+  e.preventDefault();
+  if (a.dataset.nav === "beranda" && akun()?.peran === "vendor" && !window.__pratinjauToko) { bukaDasbor(); return; }
+  tampilHalaman(a.dataset.nav);
   if (a.dataset.scroll) document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: "smooth" });
 }));
 const bsMobile = $("#nav-booking-saya-mobile");
@@ -807,6 +881,14 @@ const bsFooter = $("#nav-booking-saya-footer");
 if (bsFooter) bsFooter.onclick = (e) => { e.preventDefault(); wajibLogin(bukaBookingSaya); };
 document.querySelectorAll("[data-pakai-voucher]").forEach((b) => (b.onclick = () =>
   wajibLogin(() => toast("Voucher MULAISEWA siap dipakai saat booking."))));
+
+document.querySelectorAll("[data-vendor-nav]").forEach((a) => a.onclick = (e) => {
+  e.preventDefault();
+  window.__pratinjauToko = false;
+  bukaDasbor();
+  const target = a.dataset.vendorNav;
+  if (target !== "dasbor") setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth" }), 60);
+});
 
 // Menu seluler, kategori, kota, area, promo, pencarian (dari desain Canva)
 const menuButton = $("#menu-button"), mobileNav = $("#mobile-navigation");
@@ -1065,6 +1147,7 @@ document.querySelectorAll("[data-menu]").forEach((a) => a.onclick = (e) => {
 if (window.lucide) lucide.createIcons();
 
 renderAuthArea();
+if (akun()?.peran === "vendor") bukaDasbor();
 renderKatalog();
 
 

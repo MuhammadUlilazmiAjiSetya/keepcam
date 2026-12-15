@@ -18,14 +18,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="styles.css?v=1797014632">
+<link rel="stylesheet" href="styles.css?v=1797014636">
 </head>
 <body>
 <div class="topbar">
   <div class="wrap topbar-inner">
     <div class="topbar-kiri">
       <a href="#" class="download-app-link">📱 Download App</a>
-      <a href="#" data-nav="beranda" data-scroll="promo-ngebut">📷 Sewa Kamera</a>
+      <a href="#" class="pelanggan-saja" data-nav="beranda" data-scroll="promo-ngebut">📷 Sewa Kamera</a>
     </div>
     <a href="#" id="nav-promosi">📣 Promosikan Iklan Anda</a>
   </div>
@@ -34,7 +34,7 @@
   <div class="wrap header-inner">
     <a class="brand" href="#" data-nav="beranda" aria-label="keepcam, kembali ke atas"><span class="brand-mark"><i data-lucide="camera"></i></span><span>keepcam</span></a>
     <nav class="desktop-nav" aria-label="Navigasi utama">
-      <span class="dropdown">
+      <span class="dropdown pelanggan-saja">
         <a href="#" id="menu-cari-apa" aria-haspopup="true" aria-expanded="false">Cari Apa? ▾</a>
         <span class="dropdown-isi" id="dropdown-cari-apa">
           <a href="#" data-menu="kamera">📷 Kamera</a>
@@ -48,14 +48,18 @@
       <a href="#" data-nav="syarat">Syarat dan Ketentuan</a>
     </nav>
     <nav class="desktop-nav nav-login" id="nav-setelah-login" aria-label="Navigasi akun" hidden>
-      <a href="#" id="nav-favorit">Favorit</a>
+      <a href="#" class="nav-vendor" data-vendor-nav="dasbor" hidden>Dasbor Bisnis</a>
+      <a href="#" class="nav-vendor" data-vendor-nav="vendor-booking" hidden>Booking Masuk</a>
+      <a href="#" class="nav-vendor" data-vendor-nav="vendor-produk" hidden>Produk Saya</a>
+      <a href="#" class="nav-vendor" data-vendor-nav="vendor-pertumbuhan" hidden>Pertumbuhan</a>
+      <a href="#" id="nav-favorit" class="pelanggan-saja">Favorit</a>
       <a href="#" id="nav-chat">Chat</a>
       <a href="#" id="nav-notifikasi">Notifikasi</a>
       <span class="dropdown">
         <a href="#" id="menu-lainnya" aria-haspopup="true" aria-expanded="false">Lainnya ▾</a>
         <span class="dropdown-isi" id="dropdown-lainnya">
-          <a href="#" id="lain-profil">Profil Saya</a>
-          <a href="#" id="lain-booking">Booking Saya</a>
+          <a href="#" id="lain-profil">Profil</a>
+          <a href="#" id="lain-booking" class="pelanggan-saja">Booking Saya</a>
           <a href="#" id="lain-dasbor">Dasbor Vendor</a>
           <a href="#" data-nav="bantuan">Pusat Bantuan</a>
           <a href="#" data-nav="syarat">Syarat dan Ketentuan</a>
@@ -68,12 +72,16 @@
   </div>
   <nav id="mobile-navigation" class="mobile-nav" aria-label="Navigasi seluler">
     <a href="#" class="download-app-link">Download App</a>
-    <a href="#" data-nav="beranda" data-scroll="promo-ngebut">Sewa Kamera</a>
+    <a href="#" class="pelanggan-saja" data-nav="beranda" data-scroll="promo-ngebut">Sewa Kamera</a>
     <a href="#" id="nav-promosi-mobile">Promosikan Iklan Anda</a>
-    <a href="#" data-nav="beranda">Cari Apa?</a>
+    <a href="#" class="pelanggan-saja" data-nav="beranda">Cari Apa?</a>
     <a href="#" data-nav="bantuan">Pusat Bantuan</a>
     <a href="#" data-nav="syarat">Syarat dan Ketentuan</a>
-    <a href="#" id="nav-booking-saya-mobile">Booking Saya</a>
+    <a href="#" id="nav-booking-saya-mobile" class="pelanggan-saja">Booking Saya</a>
+    <a href="#" class="nav-vendor" data-vendor-nav="dasbor" hidden>Dasbor Bisnis</a>
+    <a href="#" class="nav-vendor" data-vendor-nav="vendor-booking" hidden>Booking Masuk</a>
+    <a href="#" class="nav-vendor" data-vendor-nav="vendor-produk" hidden>Produk Saya</a>
+    <a href="#" class="nav-vendor" data-vendor-nav="vendor-pertumbuhan" hidden>Pertumbuhan Bisnis</a>
   </nav>
 </header>
 
@@ -617,7 +625,7 @@
   <div id="daftar-booking"></div>
 </section>
 <section id="page-dasbor" class="page wrap section" hidden>
-  <div class="section-heading"><div><h2>Dasbor Vendor</h2><p>Kelola toko, kamera, dan booking masuk.</p></div></div>
+  <div class="section-heading"><div><h2>Pusat Bisnis Vendor</h2><p>Fokus mengembangkan toko: booking, produk, pendapatan, dan promosi.</p></div></div>
   <div id="dasbor-isi"></div>
 </section>
 <section id="page-promo" class="page wrap section" hidden>
@@ -656,7 +664,8 @@
         <a href="#" data-nav="bantuan">Pusat Bantuan</a>
         <a href="#footer">Kebijakan Privasi</a>
         <a href="#" data-nav="syarat">Syarat dan Ketentuan</a>
-        <a href="#" id="nav-booking-saya-footer">Booking Saya</a>
+        <a href="#" id="nav-booking-saya-footer" class="pelanggan-saja">Booking Saya</a>
+        <a href="#" class="nav-vendor" data-vendor-nav="dasbor" hidden>Dasbor Bisnis Vendor</a>
       </nav>
     </div>
     <div class="footer-bottom">© 2026 keepcam. Teman setiap momenmu.</div>
@@ -748,6 +757,6 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797014635"></script>
+<script src="app.js?v=1797014636"></script>
 </body>
 </html>

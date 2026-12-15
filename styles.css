@@ -497,3 +497,24 @@ button:active,.chip:active{transform:scale(.97)}
 /* QRIS di tengah */
 .qris-box{text-align:center}
 .qris-box img{display:block;margin:10px auto}
+
+/* Mode vendor: fokus bisnis, beda dari pelanggan */
+body.mode-vendor .pelanggan-saja{display:none!important}
+.vendor-hero{background:linear-gradient(135deg,#0f2748,#173f73 55%,#f97316 150%);color:#fff;border-radius:22px;padding:24px;margin-bottom:18px}
+.vendor-hero h2{margin:4px 0 6px;font-size:28px}
+.vendor-hero p{color:#dbe7f5;margin:0}
+.vendor-hero .eyebrow-vendor{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffb27d}
+.vendor-aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.vendor-aksi .btn{background:#fff;color:#173f73}
+.vendor-aksi .btn-outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.stat-bisnis h3{font-size:24px;margin:0 0 4px}
+.stat-bisnis .muted{margin:0}
+.tumbuh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0 22px}
+.tumbuh-kartu{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.tumbuh-kartu h3{margin:8px 0 6px}
+.tumbuh-kartu p{color:#64748b;margin:0 0 12px}
+body.mode-vendor .profil-menu [data-profil="kamera-saya"],
+body.mode-vendor .profil-menu [data-profil="pengajuan"],
+body.mode-vendor .profil-menu [data-profil="riwayat"],
+body.mode-vendor .profil-menu [data-profil="poin"],
+body.mode-vendor .profil-menu [data-profil="voucher"]{display:none}
