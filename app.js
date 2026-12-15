@@ -282,7 +282,7 @@ function bukaBooking(id) {
   tampilHalaman("booking");
   const hariIni = new Date();
   const besok = new Date(Date.now() + 86400000);
-  const iso = (d) => d.toISOString().slice(0, 10);
+  const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   $("#bk-mulai").min = iso(hariIni);
   $("#bk-selesai").min = iso(hariIni);
   $("#bk-mulai").value = iso(hariIni);
@@ -1303,6 +1303,7 @@ function bukaPembayaran(bookingId) {
   const sisa = b.total - b.dp;
   const isi = document.getElementById("bayar-isi");
   let metode = "qris";
+  let langkah = 1;
   const METODE = {
     qris: { ikon: "▦", nama: "QRIS", ket: "Scan pakai e-wallet / m-banking apa saja" },
     bca: { ikon: "🏦", nama: "Transfer BCA", ket: "Virtual Account BCA" },
@@ -1344,38 +1345,57 @@ function bukaPembayaran(bookingId) {
         <li>Kembali ke sini dan tekan <strong>Saya Sudah Bayar</strong>.</li>
       </ol>`;
   }
+  function indikator() {
+    return `<div class="langkah-indikator">
+      <span class="langkah-titik ${langkah >= 1 ? "aktif" : ""}">1</span>
+      <span class="langkah-garis ${langkah >= 2 ? "aktif" : ""}"></span>
+      <span class="langkah-titik ${langkah >= 2 ? "aktif" : ""}">2</span>
+    </div>`;
+  }
   function gambar() {
-    isi.innerHTML = `
-      <div class="bayar-sukses">🎉</div>
-      <h2 class="bayar-judul">Booking Berhasil!</h2>
-      <p class="muted" style="text-align:center">Kode booking <strong>${b.id}</strong><br>${b.kamera} · ${b.vendor}<br>${b.mulai} s.d. ${b.selesai}</p>
-      <div class="bayar-timer">⏳ Selesaikan pembayaran DP dalam <span id="bayar-hitungan">15:00</span></div>
-      <div class="bayar-rincian">
-        Total sewa: <strong>${rupiah(b.total)}</strong><br>
-        DP 50% yang dibayar sekarang: <span class="bayar-dp">${rupiah(b.dp)}</span><br>
-        Sisa ${rupiah(sisa)} dilunasi saat ambil kamera di toko.
-      </div>
-      <p><strong>Pilih metode pembayaran:</strong></p>
-      <div class="metode-grid">
-        ${Object.entries(METODE).map(([k, m]) => `
-          <button type="button" class="metode ${k === metode ? "aktif" : ""}" data-metode="${k}">
-            <span class="ikon">${m.ikon}</span><strong>${m.nama}</strong><small>${m.ket}</small>
-          </button>`).join("")}
-      </div>
-      <div id="detail-metode">${detailMetode()}</div>
-      <button class="btn btn-block" type="button" id="sudah-bayar">✅ Saya Sudah Bayar ${rupiah(b.dp)}</button>
-      <button class="btn btn-outline btn-block" type="button" id="bayar-nanti" style="margin-top:10px">Bayar Nanti, Lihat Booking Saya</button>`;
-    isi.querySelectorAll("[data-metode]").forEach((btn) => btn.onclick = () => {
-      metode = btn.dataset.metode;
-      gambar();
-    });
-    const salin = document.getElementById("salin-tujuan");
-    if (salin) salin.onclick = async () => {
-      try { await navigator.clipboard.writeText(NOMOR[metode]); toast("Nomor tujuan disalin."); }
-      catch { toast("Salin manual nomor tujuannya ya."); }
-    };
-    document.getElementById("sudah-bayar").onclick = prosesBayar;
-    document.getElementById("bayar-nanti").onclick = () => {
+    if (langkah === 1) {
+      isi.innerHTML = `
+        ${indikator()}
+        <div class="bayar-sukses">🎉</div>
+        <h2 class="bayar-judul">Booking Berhasil!</h2>
+        <p class="muted" style="text-align:center">Kode booking <strong>${b.id}</strong><br>${b.kamera} · ${b.vendor}<br>${b.mulai} s.d. ${b.selesai}</p>
+        <div class="bayar-timer">⏳ Selesaikan pembayaran DP dalam <span id="bayar-hitungan">15:00</span></div>
+        <div class="bayar-rincian">
+          Total sewa: <strong>${rupiah(b.total)}</strong><br>
+          DP 50% yang dibayar sekarang: <span class="bayar-dp">${rupiah(b.dp)}</span><br>
+          Sisa ${rupiah(sisa)} dilunasi saat ambil kamera di toko.
+        </div>
+        <button class="btn btn-block" type="button" id="ke-langkah-2">Lanjut Pilih Pembayaran →</button>
+        <button class="btn btn-outline btn-block" type="button" id="bayar-nanti" style="margin-top:10px">Bayar Nanti, Lihat Booking Saya</button>`;
+      document.getElementById("ke-langkah-2").onclick = () => { langkah = 2; gambar(); };
+    } else {
+      isi.innerHTML = `
+        ${indikator()}
+        <h2 class="bayar-judul">Pilih Metode Pembayaran</h2>
+        <p class="muted" style="text-align:center">DP yang dibayar <strong>${rupiah(b.dp)}</strong> · sisa waktu <strong id="bayar-hitungan">15:00</strong></p>
+        <div class="metode-grid">
+          ${Object.entries(METODE).map(([k, m]) => `
+            <button type="button" class="metode ${k === metode ? "aktif" : ""}" data-metode="${k}">
+              <span class="ikon">${m.ikon}</span><strong>${m.nama}</strong><small>${m.ket}</small>
+            </button>`).join("")}
+        </div>
+        <div id="detail-metode">${detailMetode()}</div>
+        <button class="btn btn-block" type="button" id="sudah-bayar">✅ Saya Sudah Bayar ${rupiah(b.dp)}</button>
+        <button class="btn btn-outline btn-block" type="button" id="kembali-langkah-1" style="margin-top:10px">← Kembali ke Rincian</button>`;
+      isi.querySelectorAll("[data-metode]").forEach((btn) => btn.onclick = () => {
+        metode = btn.dataset.metode;
+        gambar();
+      });
+      const salin = document.getElementById("salin-tujuan");
+      if (salin) salin.onclick = async () => {
+        try { await navigator.clipboard.writeText(NOMOR[metode]); toast("Nomor tujuan disalin."); }
+        catch { toast("Salin manual nomor tujuannya ya."); }
+      };
+      document.getElementById("sudah-bayar").onclick = prosesBayar;
+      document.getElementById("kembali-langkah-1").onclick = () => { langkah = 1; gambar(); };
+    }
+    const nanti = document.getElementById("bayar-nanti");
+    if (nanti) nanti.onclick = () => {
       clearInterval(bayarTimer);
       modal.hidden = true;
       bukaBookingSaya();

@@ -473,3 +473,12 @@ button:active,.chip:active{transform:scale(.97)}
 .spinner{width:64px;height:64px;border:7px solid #ffe0c7;border-top-color:var(--orange);border-radius:50%;margin:28px auto;animation:putar .8s linear infinite}
 @keyframes putar{to{transform:rotate(360deg)}}
 .bayar-centang{width:84px;height:84px;border-radius:50%;background:#16a34a;color:#fff;font-size:46px;display:grid;place-items:center;margin:18px auto;animation:modal-in .35s cubic-bezier(.22,.8,.28,1)}
+
+/* Pop-up pembayaran dua langkah */
+.langkah-indikator{display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0 14px}
+.langkah-titik{width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:#64748b;display:grid;place-items:center;font-weight:800;font-size:13px}
+.langkah-titik.aktif{background:var(--orange);color:#fff}
+.langkah-garis{width:44px;height:3px;border-radius:99px;background:#e2e8f0}
+.langkah-garis.aktif{background:var(--orange)}
+.metode{padding:11px}
+.metode .ikon{font-size:19px}
