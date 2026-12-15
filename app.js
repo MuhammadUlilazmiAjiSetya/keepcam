@@ -338,7 +338,7 @@ function bukaBooking(id) {
     const hasil = hitung();
     if (!hasil) { toast("Periksa lagi tanggal sewanya ya."); return; }
     const bookingBaru = {
-      id: "BK" + Date.now(), email: sesi, kamera: k.nama, vendor: k.vendor,
+      id: "BK" + Date.now(), email: sesi, produkId: k.id, kamera: k.nama, vendor: k.vendor,
       mulai: $("#bk-mulai").value, selesai: $("#bk-selesai").value,
       total: hasil.total, dp: hasil.dp, status: "Menunggu pembayaran DP",
     };
@@ -491,9 +491,28 @@ function bukaDasbor() {
   tampilHalaman("dasbor");
   const dh = $("#dasbor-harga"); if (dh) dh.onclick = () => tampilHalaman("harga-vendor");
 
+  const sesuaikanStokBooking = (b, delta) => {
+    const semua = [...KAMERA_BAWAAN, ...kameraVendor, ...aksesoriVendor];
+    const p = semua.find((x) => x.id === b.produkId) ||
+      semua.find((x) => x.nama === b.kamera && x.vendor === b.vendor);
+    if (!p) return;
+    if (kameraVendor.includes(p)) {
+      p.stok = Math.max(0, (p.stok ?? 1) + delta); p.tersedia = p.stok > 0;
+      simpan("keepcam_kamera_vendor", kameraVendor);
+    } else if (aksesoriVendor.includes(p)) {
+      p.stok = Math.max(0, (p.stok ?? 1) + delta); p.tersedia = p.stok > 0;
+      simpan("keepcam_aksesori_vendor", aksesoriVendor);
+    } else {
+      stokBawaan[p.id] = Math.max(0, (stokBawaan[p.id] ?? 1) + delta);
+      simpan("keepcam_stok_bawaan", stokBawaan);
+    }
+  };
   const ubahStatusBooking = (id, status, pesan) => {
-    bookings.find((x) => x.id === id).status = status;
-    simpan("keepcam_bookings", bookings); bukaDasbor(); toast(pesan);
+    const b = bookings.find((x) => x.id === id);
+    if (status === "Sedang disewa" && !b.stokDiambil) { sesuaikanStokBooking(b, -1); b.stokDiambil = true; }
+    if (status === "Selesai" && b.stokDiambil) { sesuaikanStokBooking(b, 1); b.stokDiambil = false; }
+    b.status = status;
+    simpan("keepcam_bookings", bookings); renderKatalog(); bukaDasbor(); toast(pesan);
   };
   document.querySelectorAll("[data-konfirmasi]").forEach((b) => (b.onclick = () =>
     ubahStatusBooking(b.dataset.konfirmasi, "DP terkonfirmasi", "DP terkonfirmasi. Kamera siap diambil pelanggan.")));
@@ -501,9 +520,9 @@ function bukaDasbor() {
     if (confirm("Tolak booking ini? Pelanggan akan melihat status Ditolak.")) ubahStatusBooking(b.dataset.tolak, "Ditolak", "Booking ditolak.");
   }));
   document.querySelectorAll("[data-diambil]").forEach((b) => (b.onclick = () =>
-    ubahStatusBooking(b.dataset.diambil, "Sedang disewa", "Kamera ditandai sudah diambil pelanggan.")));
+    ubahStatusBooking(b.dataset.diambil, "Sedang disewa", "Kamera diambil pelanggan, stok otomatis berkurang 1.")));
   document.querySelectorAll("[data-selesai]").forEach((b) => (b.onclick = () =>
-    ubahStatusBooking(b.dataset.selesai, "Selesai", "Sewa selesai. Terima kasih!")));
+    ubahStatusBooking(b.dataset.selesai, "Selesai", "Kamera kembali, stok otomatis bertambah 1. Tidak perlu input lagi.")));
   const keTambah = () => { const m = $("#modal-tambah-produk"); if (m) m.hidden = false; };
   const tp = $("#vendor-tambah-produk"); if (tp) tp.onclick = keTambah;
   const tprod = $("#tumbuh-produk"); if (tprod) tprod.onclick = keTambah;
