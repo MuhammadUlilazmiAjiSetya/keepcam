@@ -232,8 +232,8 @@
     localStorage.setItem("kc_peran_pending", peranPending);
     localStorage.setItem("kc_toko_pending", tokoPending);
     try {
-      // Redirect, bukan popup: popup Google sering diblokir browser HP.
-      await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+      await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      selesaiAuth();
     } catch (err) {
       $("#auth-error").textContent = pesanError(err);
     }
