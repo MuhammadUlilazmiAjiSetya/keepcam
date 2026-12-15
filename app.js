@@ -1294,51 +1294,135 @@ renderKatalog();
 })();
 
 
-/* Lanjut proses setelah booking: pembayaran DP 50% */
+/* Proses pembayaran DP: pilih metode -> detail -> proses -> sukses */
+let bayarTimer = null;
 function bukaPembayaran(bookingId) {
   const b = bookings.find((x) => x.id === bookingId);
   const modal = document.getElementById("modal-bayar");
   if (!b || !modal) return;
   const sisa = b.total - b.dp;
-  document.getElementById("bayar-isi").innerHTML = `
-    <div class="bayar-sukses">🎉</div>
-    <h2 class="bayar-judul">Booking Berhasil!</h2>
-    <p class="muted" style="text-align:center">Kode booking <strong>${b.id}</strong><br>${b.kamera} · ${b.vendor}<br>${b.mulai} s.d. ${b.selesai}</p>
-    <div class="bayar-rincian">
-      Total sewa: <strong>${rupiah(b.total)}</strong><br>
-      DP 50% yang dibayar sekarang:<br>
-      <span class="bayar-dp">${rupiah(b.dp)}</span><br>
-      Sisa ${rupiah(sisa)} dilunasi saat ambil kamera di toko.
-    </div>
-    <p><strong>Transfer DP ke rekening vendor:</strong></p>
-    <div class="rekening">
-      <span>BCA<br><strong id="no-rekening">1234567890</strong><br><small>a.n. ${b.vendor}</small></span>
-      <button class="btn btn-outline" type="button" id="salin-rekening">Salin</button>
-    </div>
-    <ol class="bayar-langkah">
-      <li>Transfer tepat <strong>${rupiah(b.dp)}</strong> ke rekening di atas.</li>
-      <li>Tekan tombol <strong>Saya Sudah Transfer DP</strong> di bawah.</li>
-      <li>Vendor memeriksa transfermu, lalu booking terkonfirmasi. Pantau statusnya di Booking Saya.</li>
-    </ol>
-    <button class="btn btn-block" type="button" id="sudah-transfer">✅ Saya Sudah Transfer DP</button>
-    <button class="btn btn-outline btn-block" type="button" id="bayar-nanti" style="margin-top:10px">Bayar Nanti, Lihat Booking Saya</button>`;
+  const isi = document.getElementById("bayar-isi");
+  let metode = "qris";
+  const METODE = {
+    qris: { ikon: "▦", nama: "QRIS", ket: "Scan pakai e-wallet / m-banking apa saja" },
+    bca: { ikon: "🏦", nama: "Transfer BCA", ket: "Virtual Account BCA" },
+    bri: { ikon: "🏦", nama: "Transfer BRI", ket: "Virtual Account BRI" },
+    mandiri: { ikon: "🏦", nama: "Transfer Mandiri", ket: "Virtual Account Mandiri" },
+    dana: { ikon: "💙", nama: "DANA", ket: "Bayar pakai saldo DANA" },
+    ovo: { ikon: "💜", nama: "OVO", ket: "Bayar pakai saldo OVO" },
+    gopay: { ikon: "💚", nama: "GoPay", ket: "Bayar pakai saldo GoPay" },
+    tunai: { ikon: "💵", nama: "Bayar di Toko", ket: "DP tunai saat ambil kamera" }
+  };
+  const NOMOR = {
+    bca: "8801234567890123", bri: "2621234567890123", mandiri: "7001234567890123",
+    dana: "081234567890", ovo: "081234567890", gopay: "081234567890"
+  };
+  function detailMetode() {
+    if (metode === "qris") {
+      const data = encodeURIComponent(`KeepCam DP ${b.id} ${b.kamera} ${rupiah(b.dp)} ${b.vendor}`);
+      return `<div class="qris-box">
+        <strong>QRIS · ${b.vendor}</strong><br>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${data}" alt="Kode QRIS pembayaran DP KeepCam">
+        <div class="bayar-dp">${rupiah(b.dp)}</div>
+        <small class="muted">Scan kode ini pakai DANA, OVO, GoPay, atau m-banking. Nominal sudah termasuk DP 50%.</small>
+      </div>`;
+    }
+    if (metode === "tunai") {
+      return `<div class="bayar-rincian">Datang ke <strong>${b.vendor}</strong> pada ${b.mulai}, sebutkan kode booking <strong>${b.id}</strong>, lalu bayar DP <strong>${rupiah(b.dp)}</strong> tunai di kasir. Sisa ${rupiah(sisa)} dilunasi sekalian saat ambil kamera.</div>`;
+    }
+    const label = metode === "dana" || metode === "ovo" || metode === "gopay"
+      ? "Nomor " + METODE[metode].nama + " tujuan"
+      : "Nomor Virtual Account " + METODE[metode].nama.replace("Transfer ", "");
+    return `<p><strong>${label}:</strong></p>
+      <div class="rekening">
+        <span><strong id="no-tujuan">${NOMOR[metode]}</strong><br><small>a.n. ${b.vendor} · KeepCam</small></span>
+        <button class="btn btn-outline" type="button" id="salin-tujuan">Salin</button>
+      </div>
+      <ol class="bayar-langkah">
+        <li>Buka aplikasi ${METODE[metode].nama.replace("Transfer ", "")} kamu.</li>
+        <li>Transfer tepat <strong>${rupiah(b.dp)}</strong> ke nomor di atas.</li>
+        <li>Kembali ke sini dan tekan <strong>Saya Sudah Bayar</strong>.</li>
+      </ol>`;
+  }
+  function gambar() {
+    isi.innerHTML = `
+      <div class="bayar-sukses">🎉</div>
+      <h2 class="bayar-judul">Booking Berhasil!</h2>
+      <p class="muted" style="text-align:center">Kode booking <strong>${b.id}</strong><br>${b.kamera} · ${b.vendor}<br>${b.mulai} s.d. ${b.selesai}</p>
+      <div class="bayar-timer">⏳ Selesaikan pembayaran DP dalam <span id="bayar-hitungan">15:00</span></div>
+      <div class="bayar-rincian">
+        Total sewa: <strong>${rupiah(b.total)}</strong><br>
+        DP 50% yang dibayar sekarang: <span class="bayar-dp">${rupiah(b.dp)}</span><br>
+        Sisa ${rupiah(sisa)} dilunasi saat ambil kamera di toko.
+      </div>
+      <p><strong>Pilih metode pembayaran:</strong></p>
+      <div class="metode-grid">
+        ${Object.entries(METODE).map(([k, m]) => `
+          <button type="button" class="metode ${k === metode ? "aktif" : ""}" data-metode="${k}">
+            <span class="ikon">${m.ikon}</span><strong>${m.nama}</strong><small>${m.ket}</small>
+          </button>`).join("")}
+      </div>
+      <div id="detail-metode">${detailMetode()}</div>
+      <button class="btn btn-block" type="button" id="sudah-bayar">✅ Saya Sudah Bayar ${rupiah(b.dp)}</button>
+      <button class="btn btn-outline btn-block" type="button" id="bayar-nanti" style="margin-top:10px">Bayar Nanti, Lihat Booking Saya</button>`;
+    isi.querySelectorAll("[data-metode]").forEach((btn) => btn.onclick = () => {
+      metode = btn.dataset.metode;
+      gambar();
+    });
+    const salin = document.getElementById("salin-tujuan");
+    if (salin) salin.onclick = async () => {
+      try { await navigator.clipboard.writeText(NOMOR[metode]); toast("Nomor tujuan disalin."); }
+      catch { toast("Salin manual nomor tujuannya ya."); }
+    };
+    document.getElementById("sudah-bayar").onclick = prosesBayar;
+    document.getElementById("bayar-nanti").onclick = () => {
+      clearInterval(bayarTimer);
+      modal.hidden = true;
+      bukaBookingSaya();
+    };
+  }
+  function mulaiTimer() {
+    clearInterval(bayarTimer);
+    let detik = 15 * 60;
+    bayarTimer = setInterval(() => {
+      detik--;
+      const el = document.getElementById("bayar-hitungan");
+      if (!el || detik < 0) { clearInterval(bayarTimer); return; }
+      el.textContent = String(Math.floor(detik / 60)).padStart(2, "0") + ":" + String(detik % 60).padStart(2, "0");
+    }, 1000);
+  }
+  function prosesBayar() {
+    clearInterval(bayarTimer);
+    isi.innerHTML = `
+      <div class="spinner"></div>
+      <h2 class="bayar-judul">Memproses Pembayaran…</h2>
+      <p class="muted" style="text-align:center">Menghubungi ${METODE[metode].nama}, jangan tutup halaman ini ya.</p>`;
+    setTimeout(() => {
+      b.status = metode === "tunai" ? "DP dibayar di toko" : "Menunggu verifikasi DP";
+      b.metodeBayar = METODE[metode].nama;
+      simpan("keepcam_bookings", bookings);
+      isi.innerHTML = `
+        <div class="bayar-centang">✓</div>
+        <h2 class="bayar-judul">Pembayaran Diterima!</h2>
+        <p class="muted" style="text-align:center">DP <strong>${rupiah(b.dp)}</strong> via <strong>${METODE[metode].nama}</strong> untuk booking <strong>${b.id}</strong> sudah tercatat.</p>
+        <div class="bayar-rincian">
+          ${b.kamera} · ${b.vendor}<br>
+          ${b.mulai} s.d. ${b.selesai}<br>
+          Status: <strong>${b.status}</strong><br>
+          Sisa pelunasan ${rupiah(sisa)} dibayar saat ambil kamera. Jangan lupa bawa identitas untuk verifikasi di toko, tanpa upload KTP.
+        </div>
+        <button class="btn btn-block" type="button" id="ke-booking-saya">Lihat Booking Saya</button>`;
+      document.getElementById("ke-booking-saya").onclick = () => {
+        modal.hidden = true;
+        bukaBookingSaya();
+      };
+    }, 1800);
+  }
+  gambar();
   modal.hidden = false;
-  document.getElementById("salin-rekening").onclick = async () => {
-    try { await navigator.clipboard.writeText("1234567890"); toast("Nomor rekening disalin."); }
-    catch { toast("Salin manual nomor rekeningnya ya."); }
-  };
-  document.getElementById("sudah-transfer").onclick = () => {
-    b.status = "Menunggu verifikasi DP";
-    simpan("keepcam_bookings", bookings);
-    modal.hidden = true;
-    toast("Terima kasih! DP menunggu verifikasi vendor.");
-    bukaBookingSaya();
-  };
-  document.getElementById("bayar-nanti").onclick = () => {
-    modal.hidden = true;
-    bukaBookingSaya();
-  };
+  mulaiTimer();
 }
 document.getElementById("bayar-close")?.addEventListener("click", () => {
+  clearInterval(bayarTimer);
   document.getElementById("modal-bayar").hidden = true;
 });

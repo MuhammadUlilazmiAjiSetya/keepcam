@@ -459,3 +459,17 @@ button:active,.chip:active{transform:scale(.97)}
 .rekening{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px 14px;margin:10px 0}
 .rekening strong{font-size:17px;letter-spacing:.04em}
 .bayar-langkah{line-height:1.7;padding-left:20px}
+
+/* Proses pembayaran DP: pilih metode, detail, proses, sukses */
+.bayar-timer{background:#fef2f2;color:#b91c1c;border-radius:12px;padding:10px 14px;text-align:center;font-weight:700;margin:12px 0}
+.metode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.metode{border:2px solid var(--line);border-radius:14px;padding:14px 12px;background:#fff;text-align:left;cursor:pointer;font:inherit}
+.metode strong{display:block;font-size:15px;margin-top:4px}
+.metode small{color:#64748b}
+.metode.aktif{border-color:var(--orange);background:#fff7f1}
+.metode .ikon{font-size:24px}
+.qris-box{text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.qris-box img{width:220px;height:220px;max-width:80vw;background:#fff}
+.spinner{width:64px;height:64px;border:7px solid #ffe0c7;border-top-color:var(--orange);border-radius:50%;margin:28px auto;animation:putar .8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+.bayar-centang{width:84px;height:84px;border-radius:50%;background:#16a34a;color:#fff;font-size:46px;display:grid;place-items:center;margin:18px auto;animation:modal-in .35s cubic-bezier(.22,.8,.28,1)}
