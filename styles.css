@@ -664,3 +664,40 @@ body.mode-login .topbar #nav-promosi{display:none!important}
 .chat-kirim input{flex:1;border:1.5px solid #dfe4ea;border-radius:14px;padding:13px 15px;font-size:15.5px}
 .chat-kirim input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,116,29,.16)}
 .chat-kirim .btn{border-radius:14px;padding:0 24px;font-weight:800}
+
+/* Halaman Detail profesional */
+#page-detail{padding-top:22px}
+.detail-kembali{border-radius:12px;padding:9px 16px;margin-bottom:16px}
+.detail-kartu{background:#fff;border:1.5px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 14px 36px rgba(23,43,75,.09)}
+.detail-foto{position:relative;background:#eef2f7}
+.detail-foto img{width:100%;height:min(52vw,420px);object-fit:cover;display:block}
+.detail-status{position:absolute;top:16px;left:16px;padding:7px 13px;border-radius:999px;
+  font-size:13px;font-weight:800;color:#fff;background:#16a34a;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.detail-status.habis{background:#dc2626}
+.detail-isi{padding:24px 24px 26px}
+.detail-isi h1{margin:0;font-size:29px;color:var(--navy);font-family:"Plus Jakarta Sans",sans-serif}
+.detail-harga{margin:8px 0 4px;font-size:27px;font-weight:800;color:var(--orange-dark)}
+.detail-harga span{font-size:15px;color:var(--muted);font-weight:600}
+.detail-spek{margin:0 0 18px;color:#45546a;font-size:16px}
+.detail-info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.detail-info>div{display:flex;gap:11px;align-items:flex-start;background:#f7f9fc;
+  border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.detail-info span{font-size:19px;line-height:1.2}
+.detail-info p{margin:0;min-width:0}
+.detail-info small{display:block;color:var(--muted);font-size:12px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px}
+.detail-info strong{color:var(--navy);font-size:14.5px;line-height:1.35}
+.detail-aksi-utama{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+.detail-aksi-utama .btn{padding:16px 10px;border-radius:15px;font-size:16.5px;font-weight:800}
+.detail-booking{background:linear-gradient(120deg,#ff741d,#f45d0c);
+  box-shadow:0 10px 24px rgba(244,93,12,.30)}
+.detail-aksi-lain{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.detail-aksi-lain .btn{padding:13px 8px;border-radius:13px;text-align:center}
+.detail-lain-judul{margin:30px 0 14px;color:var(--navy)}
+@media(max-width:560px){
+  .detail-isi{padding:20px 18px 22px}
+  .detail-isi h1{font-size:25px}
+  .detail-info{grid-template-columns:1fr}
+  .detail-aksi-utama{grid-template-columns:1fr}
+}

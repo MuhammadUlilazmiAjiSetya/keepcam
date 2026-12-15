@@ -258,27 +258,36 @@ function renderBanding() {
 function bukaDetail(id) {
   const k = semuaBarang().find((x) => x.id === id);
   if (!k) return;
+  const ada = k.tersedia && stokProduk(k) > 0;
   $("#page-detail").innerHTML = `
-    <button class="btn btn-outline" id="detail-kembali">← Kembali</button>
-    <h1>${k.nama}</h1>
-    <div class="card">
-      ${k.gambar ? `<img class="foto-detail" src="${k.gambar}" alt="${k.nama}">` : ""}
-      <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span></p>
-      <p>${k.spek}</p>
-      <p><strong>Vendor:</strong> ${k.vendor}<br>
-         <strong>Alamat:</strong> ${k.alamat}, ${k.wilayah}<br>
-         <strong>Status:</strong> ${k.tersedia && stokProduk(k) > 0 ? "Tersedia" : "Tidak tersedia"}<br>
-         <strong>Stok:</strong> ${labelStok(k)}</p>
-      <p class="muted">Lokasi vendor dapat dilihat di Google Maps. Jika peta gagal dimuat, alamat di atas tetap berlaku. Serah terima di toko vendor, tanpa upload KTP.</p>
-      <div class="btn-row">
-        <button class="btn" id="detail-booking">Booking</button>
-        <button class="btn btn-outline" id="detail-chat">💬 Chat Vendor</button>
-        <button class="btn btn-outline" id="detail-aksesori">🔭 Lensa &amp; Aksesori</button>
-        <a class="btn btn-outline" target="_blank" rel="noopener"
-           href="https://www.google.com/maps/search/${encodeURIComponent(k.vendor + " " + k.alamat)}">Lihat di Peta</a>
+    <button class="btn btn-outline detail-kembali" id="detail-kembali">← Kembali</button>
+    <div class="detail-kartu">
+      <div class="detail-foto">
+        ${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}">` : "📷"}
+        <span class="detail-status ${ada ? "ada" : "habis"}">${ada ? "● Tersedia" : "● Tidak tersedia"}</span>
+      </div>
+      <div class="detail-isi">
+        <h1>${k.nama}</h1>
+        <p class="detail-harga">${rupiah(k.harga)}<span>/hari</span></p>
+        <p class="detail-spek">${k.spek}</p>
+        <div class="detail-info">
+          <div><span>🏪</span><p><small>Vendor</small><strong>${k.vendor}</strong></p></div>
+          <div><span>📍</span><p><small>Alamat</small><strong>${k.alamat}, ${k.wilayah}</strong></p></div>
+          <div><span>📦</span><p><small>Stok</small><strong>${labelStok(k)}</strong></p></div>
+          <div><span>🤝</span><p><small>Serah terima</small><strong>Di toko vendor, tanpa upload KTP</strong></p></div>
+        </div>
+        <div class="detail-aksi-utama">
+          <button class="btn detail-booking" id="detail-booking">Booking Sekarang</button>
+          <button class="btn btn-outline detail-chat" id="detail-chat">💬 Chat Vendor</button>
+        </div>
+        <div class="detail-aksi-lain">
+          <button class="btn btn-outline" id="detail-aksesori">🔭 Lensa &amp; Aksesori</button>
+          <a class="btn btn-outline" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/${encodeURIComponent(k.vendor + " " + k.alamat)}">🗺️ Lihat di Peta</a>
+        </div>
       </div>
     </div>
-    <h2>Kamera lainnya</h2>
+    <h2 class="detail-lain-judul">Kamera lainnya</h2>
     <div class="grid grid-4">
       ${semuaKamera().filter((x) => x.id !== id).slice(0, 4).map((x) => `
         <article class="card kamera"><div class="foto">${x.gambar ? `<img src="${x.gambar}" alt="${x.nama}" loading="lazy">` : "📷"}</div><div class="isi"><h3>${x.nama}</h3><p class="vendor">🏪 ${x.vendor} · ${x.wilayah}</p><p class="harga">${rupiah(x.harga)}<span>/hari</span></p><div class="btn-row"><button class="btn btn-outline" data-detail-lain="${x.id}">Detail</button></div></div></article>`).join("")}
@@ -286,8 +295,8 @@ function bukaDetail(id) {
   tampilHalaman("detail");
   $("#detail-kembali").onclick = () => tampilHalaman("beranda");
   $("#detail-booking").onclick = () => mintaBooking(id);
-  $("#detail-aksesori").onclick = () => bukaAksesori();
   $("#detail-chat").onclick = () => window.mulaiChatVendor && mulaiChatVendor(k);
+  $("#detail-aksesori").onclick = () => bukaAksesori();
   document.querySelectorAll("[data-detail-lain]").forEach((b) => (b.onclick = () => bukaDetail(b.dataset.detailLain)));
 }
 
