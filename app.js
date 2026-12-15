@@ -280,11 +280,19 @@ function bukaBooking(id) {
       <p class="muted">DP manual 50% via transfer, diverifikasi vendor. Pelunasan dan serah terima di toko vendor.</p>
     </div>`;
   tampilHalaman("booking");
+  const hariIni = new Date();
+  const besok = new Date(Date.now() + 86400000);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  $("#bk-mulai").min = iso(hariIni);
+  $("#bk-selesai").min = iso(hariIni);
+  $("#bk-mulai").value = iso(hariIni);
+  $("#bk-selesai").value = iso(besok);
 
   const hitung = () => {
     const mulai = new Date($("#bk-mulai").value), selesai = new Date($("#bk-selesai").value);
-    const hari = Math.round((selesai - mulai) / 86400000);
-    if (!(hari > 0)) { $("#bk-ringkasan").textContent = "Tanggal kembali harus setelah tanggal sewa."; return null; }
+    const selisih = Math.round((selesai - mulai) / 86400000);
+    if (isNaN(selisih) || selisih < 0) { $("#bk-ringkasan").innerHTML = "<strong style=\"color:#dc2626\">Tanggal kembali tidak boleh sebelum tanggal sewa.</strong>"; return null; }
+    const hari = Math.max(1, selisih); // sewa dan kembali di hari yang sama tetap dihitung 1 hari
     const subtotal = hari * k.harga;
     const potongan = $("#bk-voucher").value.trim().toUpperCase() === "MULAISEWA" ? 35000 : 0;
     const total = Math.max(subtotal - potongan, 0);
@@ -297,19 +305,20 @@ function bukaBooking(id) {
   };
   ["bk-mulai", "bk-selesai", "bk-voucher"].forEach((i) =>
     document.getElementById(i).addEventListener("input", hitung));
+  hitung();
 
   $("#form-booking").onsubmit = (e) => {
     e.preventDefault();
     const hasil = hitung();
-    if (!hasil) return;
-    bookings.push({
+    if (!hasil) { toast("Periksa lagi tanggal sewanya ya."); return; }
+    const bookingBaru = {
       id: "BK" + Date.now(), email: sesi, kamera: k.nama, vendor: k.vendor,
       mulai: $("#bk-mulai").value, selesai: $("#bk-selesai").value,
-      total: hasil.total, dp: hasil.dp, status: "Menunggu verifikasi DP",
-    });
+      total: hasil.total, dp: hasil.dp, status: "Menunggu pembayaran DP",
+    };
+    bookings.push(bookingBaru);
     simpan("keepcam_bookings", bookings);
-    toast("Booking berhasil dibuat!");
-    bukaBookingSaya();
+    bukaPembayaran(bookingBaru.id);
   };
 }
 
@@ -320,9 +329,12 @@ function bukaBookingSaya() {
       <h3>${b.kamera}</h3>
       <p>${b.vendor} · ${b.mulai} s.d. ${b.selesai}</p>
       <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong></p>
-      <span class="badge">${b.status}</span>
+      <span class="badge-umum">${b.status}</span>
+      ${b.status === "Menunggu pembayaran DP" ? `<div class="btn-row" style="margin-top:12px"><button class="btn" type="button" data-bayar-dp="${b.id}">💳 Lanjut Bayar DP</button></div>` : ""}
     </article>`).join("")
     : "<p>Belum ada booking. Yuk cari kamera di Beranda.</p>";
+  document.querySelectorAll("[data-bayar-dp]").forEach((btn) =>
+    btn.onclick = () => bukaPembayaran(btn.dataset.bayarDp));
   tampilHalaman("booking-saya");
 }
 
@@ -1280,3 +1292,53 @@ renderKatalog();
     });
   });
 })();
+
+
+/* Lanjut proses setelah booking: pembayaran DP 50% */
+function bukaPembayaran(bookingId) {
+  const b = bookings.find((x) => x.id === bookingId);
+  const modal = document.getElementById("modal-bayar");
+  if (!b || !modal) return;
+  const sisa = b.total - b.dp;
+  document.getElementById("bayar-isi").innerHTML = `
+    <div class="bayar-sukses">🎉</div>
+    <h2 class="bayar-judul">Booking Berhasil!</h2>
+    <p class="muted" style="text-align:center">Kode booking <strong>${b.id}</strong><br>${b.kamera} · ${b.vendor}<br>${b.mulai} s.d. ${b.selesai}</p>
+    <div class="bayar-rincian">
+      Total sewa: <strong>${rupiah(b.total)}</strong><br>
+      DP 50% yang dibayar sekarang:<br>
+      <span class="bayar-dp">${rupiah(b.dp)}</span><br>
+      Sisa ${rupiah(sisa)} dilunasi saat ambil kamera di toko.
+    </div>
+    <p><strong>Transfer DP ke rekening vendor:</strong></p>
+    <div class="rekening">
+      <span>BCA<br><strong id="no-rekening">1234567890</strong><br><small>a.n. ${b.vendor}</small></span>
+      <button class="btn btn-outline" type="button" id="salin-rekening">Salin</button>
+    </div>
+    <ol class="bayar-langkah">
+      <li>Transfer tepat <strong>${rupiah(b.dp)}</strong> ke rekening di atas.</li>
+      <li>Tekan tombol <strong>Saya Sudah Transfer DP</strong> di bawah.</li>
+      <li>Vendor memeriksa transfermu, lalu booking terkonfirmasi. Pantau statusnya di Booking Saya.</li>
+    </ol>
+    <button class="btn btn-block" type="button" id="sudah-transfer">✅ Saya Sudah Transfer DP</button>
+    <button class="btn btn-outline btn-block" type="button" id="bayar-nanti" style="margin-top:10px">Bayar Nanti, Lihat Booking Saya</button>`;
+  modal.hidden = false;
+  document.getElementById("salin-rekening").onclick = async () => {
+    try { await navigator.clipboard.writeText("1234567890"); toast("Nomor rekening disalin."); }
+    catch { toast("Salin manual nomor rekeningnya ya."); }
+  };
+  document.getElementById("sudah-transfer").onclick = () => {
+    b.status = "Menunggu verifikasi DP";
+    simpan("keepcam_bookings", bookings);
+    modal.hidden = true;
+    toast("Terima kasih! DP menunggu verifikasi vendor.");
+    bukaBookingSaya();
+  };
+  document.getElementById("bayar-nanti").onclick = () => {
+    modal.hidden = true;
+    bukaBookingSaya();
+  };
+}
+document.getElementById("bayar-close")?.addEventListener("click", () => {
+  document.getElementById("modal-bayar").hidden = true;
+});

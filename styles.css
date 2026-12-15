@@ -450,3 +450,12 @@ button:active,.chip:active{transform:scale(.97)}
 .peta-popup p{margin:2px 0;color:#64748b}
 .peta-popup .harga{color:#0f172a;font-weight:800;font-size:16px}
 .peta-popup button{margin-top:8px;width:100%;background:#f97316;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}
+
+/* Lanjut proses booking: pembayaran DP */
+.bayar-sukses{font-size:44px;text-align:center}
+.bayar-judul{text-align:center;margin:6px 0}
+.bayar-rincian{background:#fff7f1;border:1px solid #ffe0c7;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.7}
+.bayar-dp{font-size:26px;font-weight:900;color:var(--orange)}
+.rekening{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px 14px;margin:10px 0}
+.rekening strong{font-size:17px;letter-spacing:.04em}
+.bayar-langkah{line-height:1.7;padding-left:20px}
