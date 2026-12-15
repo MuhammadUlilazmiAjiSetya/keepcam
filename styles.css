@@ -409,3 +409,20 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 @media(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){
   .download-app-link{display:none!important}
 }
+
+/* Smooth: transisi halaman, modal, tombol, dan render lebih ringan */
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.page{animation:page-in .38s cubic-bezier(.22,.8,.28,1)}
+@keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.section{content-visibility:auto;contain-intrinsic-size:auto 520px}
+img{background:#f1f5f9}
+button,a,.chip,.promo-card,.kamera-card{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,color .18s ease,border-color .18s ease}
+button:active,.chip:active{transform:scale(.97)}
+.modal:not([hidden]) .modal-box{animation:modal-in .28s cubic-bezier(.22,.8,.28,1)}
+@keyframes modal-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.promo-track{transition-timing-function:cubic-bezier(.22,.8,.28,1)}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .page,.modal:not([hidden]) .modal-box{animation:none}
+  button,a,.chip,.promo-card,.kamera-card{transition:none}
+}

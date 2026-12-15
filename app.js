@@ -2,10 +2,10 @@
 // Aturan utama: sebelum daftar akun atau belum login, tidak bisa melakukan booking.
 
 const KAMERA_BAWAAN = [
-  { id: "r50", jarak: "2,1 km", gambar: "https://images.pexels.com/photos/37202132/pexels-photo-37202132.jpeg", hargaCoret: 150000, nama: "Canon EOS R50", harga: 99000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.2MP, video 4K", tersedia: true },
-  { id: "a6400", jarak: "1,4 km", gambar: "https://images.pexels.com/photos/19969452/pexels-photo-19969452.jpeg", hargaCoret: 180000, nama: "Sony A6400", harga: 120000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 24.2MP, autofocus cepat", tersedia: true },
-  { id: "xt30", jarak: "2,1 km", gambar: "https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg", hargaCoret: 160000, nama: "Fujifilm X-T30 II", harga: 110000, vendor: "Toko Kamera Jogja", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mirrorless APS-C 26.1MP, film simulation", tersedia: true },
-  { id: "m50", jarak: "5,6 km", gambar: "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg", hargaCoret: 120000, nama: "Canon EOS M50", harga: 85000, vendor: "Sewa Kamera Bantul", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.1MP, layar sentuh", tersedia: true },
+  { id: "r50", jarak: "2,1 km", gambar: "https://images.pexels.com/photos/37202132/pexels-photo-37202132.jpeg?auto=compress&cs=tinysrgb&w=900", hargaCoret: 150000, nama: "Canon EOS R50", harga: 99000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.2MP, video 4K", tersedia: true },
+  { id: "a6400", jarak: "1,4 km", gambar: "https://images.pexels.com/photos/19969452/pexels-photo-19969452.jpeg?auto=compress&cs=tinysrgb&w=900", hargaCoret: 180000, nama: "Sony A6400", harga: 120000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mirrorless APS-C 24.2MP, autofocus cepat", tersedia: true },
+  { id: "xt30", jarak: "2,1 km", gambar: "https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg?auto=compress&cs=tinysrgb&w=900", hargaCoret: 160000, nama: "Fujifilm X-T30 II", harga: 110000, vendor: "Toko Kamera Jogja", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mirrorless APS-C 26.1MP, film simulation", tersedia: true },
+  { id: "m50", jarak: "5,6 km", gambar: "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg?auto=compress&cs=tinysrgb&w=900", hargaCoret: 120000, nama: "Canon EOS M50", harga: 85000, vendor: "Sewa Kamera Bantul", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mirrorless APS-C 24.1MP, layar sentuh", tersedia: true },
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -423,7 +423,7 @@ function bukaDasbor() {
       kategori: $("#ak-kategori").value, harga: Number($("#ak-harga").value),
       vendor: u.toko, wilayah: $("#ak-wilayah").value, alamat: u.toko,
       spek: $("#ak-spek").value.trim() || "-", tersedia: true,
-      gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg",
+      gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900",
     });
     simpan("keepcam_aksesori_vendor", aksesoriVendor);
     bukaDasbor(); toast("Lensa/aksesori ditambahkan, langsung tampil di halaman Lensa & Aksesori.");
@@ -443,14 +443,14 @@ function bukaDasbor() {
 
 // ---------- Lensa & Aksesori (PeralatanPendukung) ----------
 const AKSESORI = [
-  { id: "lensa-sony35", nama: "Lensa Sony E 35mm f/1.8", kategori: "Lensa", harga: 50000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mount Sony E, bukaan f/1.8, cocok potret dan video", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" },
-  { id: "lensa-canon50", nama: "Lensa Canon RF 50mm f/1.8", kategori: "Lensa", harga: 45000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mount Canon RF, bukaan f/1.8, bokeh lembut", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" },
-  { id: "lensa-fuji35", nama: "Lensa Fujifilm XF 35mm f/2", kategori: "Lensa", harga: 55000, vendor: "Toko Kamera Jogja", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mount Fujifilm X, bukaan f/2, bodi ringkas", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" },
-  { id: "baterai-cadangan", nama: "Baterai Cadangan Kamera", kategori: "Baterai", harga: 15000, vendor: "Sewa Kamera Bantul", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Baterai cadangan, sebutkan tipe kameramu saat booking", tersedia: true, gambar: "https://images.pexels.com/photos/18880006/pexels-photo-18880006.jpeg" },
-  { id: "gimbal", nama: "Gimbal Stabilizer Kamera", kategori: "Gimbal", harga: 75000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Stabilizer 3-axis untuk video halus", tersedia: true, gambar: "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg" },
-  { id: "memori-128", nama: "Memori SDXC 128GB", kategori: "Memori", harga: 20000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "128GB, kecepatan tinggi untuk video 4K", tersedia: true, gambar: "https://images.pexels.com/photos/18880006/pexels-photo-18880006.jpeg" },
-  { id: "tripod", nama: "Tripod Kamera Aluminium", kategori: "Tripod", harga: 25000, vendor: "Sewa Kamera Bantul", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Tripod aluminium ringan, tinggi maksimal 160 cm", tersedia: true, gambar: "https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg" },
-  { id: "lensa-kit", nama: "Lensa Kit 18-55mm", kategori: "Lensa", harga: 35000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Lensa kit serbaguna untuk foto dan video", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg" }
+  { id: "lensa-sony35", nama: "Lensa Sony E 35mm f/1.8", kategori: "Lensa", harga: 50000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Mount Sony E, bukaan f/1.8, cocok potret dan video", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900" },
+  { id: "lensa-canon50", nama: "Lensa Canon RF 50mm f/1.8", kategori: "Lensa", harga: 45000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Mount Canon RF, bukaan f/1.8, bokeh lembut", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900" },
+  { id: "lensa-fuji35", nama: "Lensa Fujifilm XF 35mm f/2", kategori: "Lensa", harga: 55000, vendor: "Toko Kamera Jogja", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Mount Fujifilm X, bukaan f/2, bodi ringkas", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900" },
+  { id: "baterai-cadangan", nama: "Baterai Cadangan Kamera", kategori: "Baterai", harga: 15000, vendor: "Sewa Kamera Bantul", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "Baterai cadangan, sebutkan tipe kameramu saat booking", tersedia: true, gambar: "https://images.pexels.com/photos/18880006/pexels-photo-18880006.jpeg?auto=compress&cs=tinysrgb&w=900" },
+  { id: "gimbal", nama: "Gimbal Stabilizer Kamera", kategori: "Gimbal", harga: 75000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Stabilizer 3-axis untuk video halus", tersedia: true, gambar: "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg?auto=compress&cs=tinysrgb&w=900" },
+  { id: "memori-128", nama: "Memori SDXC 128GB", kategori: "Memori", harga: 20000, vendor: "Toko Kamera Jogja", wilayah: "Kota Yogyakarta", alamat: "Jl. Malioboro, Kota Yogyakarta", spek: "128GB, kecepatan tinggi untuk video 4K", tersedia: true, gambar: "https://images.pexels.com/photos/18880006/pexels-photo-18880006.jpeg?auto=compress&cs=tinysrgb&w=900" },
+  { id: "tripod", nama: "Tripod Kamera Aluminium", kategori: "Tripod", harga: 25000, vendor: "Sewa Kamera Bantul", wilayah: "Bantul", alamat: "Jl. Parangtritis, Bantul", spek: "Tripod aluminium ringan, tinggi maksimal 160 cm", tersedia: true, gambar: "https://images.pexels.com/photos/14998050/pexels-photo-14998050.jpeg?auto=compress&cs=tinysrgb&w=900" },
+  { id: "lensa-kit", nama: "Lensa Kit 18-55mm", kategori: "Lensa", harga: 35000, vendor: "Jogja Camera Rental", wilayah: "Sleman", alamat: "Jl. Kaliurang, Sleman", spek: "Lensa kit serbaguna untuk foto dan video", tersedia: true, gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900" }
 ];
 const semuaAksesori = () => [...AKSESORI, ...aksesoriVendor];
 const semuaBarang = () => [...semuaKamera(), ...semuaAksesori()];
@@ -983,7 +983,7 @@ $("#form-iklan").onsubmit = (e) => {
     vendor: u.toko, wilayah: u.wilayah, alamat: u.alamat,
     spek: [$("#ik-spek").value.trim(), fasilitas.join(", ")].filter(Boolean).join(" · ") || "-",
     tersedia: true, gambar: $("#ik-foto").value.trim() ||
-      "https://images.pexels.com/photos/37202132/pexels-photo-37202132.jpeg",
+      "https://images.pexels.com/photos/37202132/pexels-photo-37202132.jpeg?auto=compress&cs=tinysrgb&w=900",
   };
   if (jenisIklan === "kamera") { kameraVendor.push(barang); simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); }
   else { barang.kategori = $("#ik-kategori").value; aksesoriVendor.push(barang); simpan("keepcam_aksesori_vendor", aksesoriVendor); }
@@ -1036,33 +1036,74 @@ renderAuthArea();
 renderKatalog();
 
 
-/* Vanta.js NET: background hero beranda, oranye di atas putih */
+/* Vanta.js NET: dimuat belakangan saat browser santai, berhenti di luar layar */
 (function initVantaHero() {
   const hero = document.getElementById("vanta-hero");
-  if (!hero || !window.VANTA || !window.VANTA.NET) return;
+  if (!hero) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  try {
-    window.VANTA.NET({
-      el: hero,
-      mouseControls: true,
-      touchControls: true,
-      gyroControls: false,
-      minHeight: 200,
-      minWidth: 200,
-      scale: 1,
-      scaleMobile: 1,
-      color: 0xf97316,
-      backgroundColor: 0xffffff,
-      points: 9,
-      maxDistance: 22,
-      spacing: 17,
-      showDots: true
+  let effect = null;
+  let loading = false;
+  let heroVisible = true;
+  const isMobile = window.matchMedia("(max-width: 760px)").matches;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
     });
-  } catch (error) {
-    console.warn("Vanta hero tidak jalan:", error);
+  }
+  async function start() {
+    if (effect || loading || !heroVisible || document.hidden) return;
+    loading = true;
+    try {
+      if (!window.THREE) await loadScript("https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js");
+      if (!window.VANTA || !window.VANTA.NET) {
+        await loadScript("https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js");
+      }
+      if (!heroVisible || document.hidden || effect) return;
+      effect = window.VANTA.NET({
+        el: hero,
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200,
+        minWidth: 200,
+        scale: 1,
+        scaleMobile: 0.7,
+        color: 0xf97316,
+        backgroundColor: 0xffffff,
+        points: isMobile ? 6 : 9,
+        maxDistance: 20,
+        spacing: 20,
+        showDots: true
+      });
+    } catch (error) {
+      console.warn("Vanta hero tidak jalan:", error);
+    } finally {
+      loading = false;
+    }
+  }
+  function stop() {
+    if (effect && effect.destroy) effect.destroy();
+    effect = null;
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      heroVisible = entries[0].isIntersecting;
+      if (heroVisible) start(); else stop();
+    }, { threshold: 0.05 }).observe(hero);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop(); else start();
+  });
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(start, { timeout: 2500 });
+  } else {
+    window.addEventListener("load", () => setTimeout(start, 600));
   }
 })();
-
 
 /* Download App: pasang KeepCam di layar utama (PWA, sama seperti aplikasi Ku) */
 (function initInstallApp() {
