@@ -482,3 +482,14 @@ button:active,.chip:active{transform:scale(.97)}
 .langkah-garis.aktif{background:var(--orange)}
 .metode{padding:11px}
 .metode .ikon{font-size:19px}
+
+/* Daftar metode pembayaran ringkas satu kolom */
+.metode-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.metode-baris{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;background:#fff;text-align:left;cursor:pointer;font:inherit}
+.metode-baris:hover,.metode-baris:active{border-color:var(--orange);background:#fff7f1}
+.metode-baris .ikon{font-size:21px;flex:none;width:30px;text-align:center}
+.metode-baris .teks{flex:1}
+.metode-baris strong{display:block;font-size:15px}
+.metode-baris small{color:#64748b}
+.metode-baris .panah{color:#94a3b8;font-size:18px}
+.qris-box img{width:190px;height:190px}
