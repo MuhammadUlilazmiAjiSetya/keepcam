@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="styles.css?v=1797014640">
+<link rel="stylesheet" href="styles.css?v=1797014641">
 </head>
 <body>
 <div class="topbar">
@@ -671,6 +671,43 @@
   </div>
 </footer>
 
+
+<div id="modal-tambah-produk" class="modal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="tambah-produk-close" aria-label="Tutup">&times;</button>
+    <h2 style="margin-top:0">Tambah Produk</h2>
+    <div class="btn-row" style="margin-bottom:14px">
+      <button class="btn" type="button" id="tab-tambah-kamera">📷 Kamera</button>
+      <button class="btn btn-outline" type="button" id="tab-tambah-aksesori">🔭 Lensa &amp; Aksesori</button>
+    </div>
+    <form id="form-kamera">
+      <label>Nama kamera <input id="km-nama" required placeholder="mis. Sony A7 III"></label>
+      <label>Harga per hari (Rp) <input id="km-harga" type="number" min="1" required></label>
+      <label>Wilayah <select id="km-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
+      <label>Spesifikasi <input id="km-spek" placeholder="mis. Full frame 24.2MP"></label>
+      <button class="btn btn-block" type="submit">Tambah ke Katalog</button>
+    </form>
+    <form id="form-aksesori" hidden>
+      <label>Nama barang <input id="ak-nama" required placeholder="mis. Lensa Sony 50mm f/1.8"></label>
+      <label>Kategori <select id="ak-kategori"><option>Lensa</option><option>Baterai</option><option>Gimbal</option><option>Memori</option><option>Tripod</option></select></label>
+      <label>Harga per hari (Rp) <input id="ak-harga" type="number" min="1" required></label>
+      <label>Wilayah <select id="ak-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
+      <label>Spesifikasi <input id="ak-spek" placeholder="mis. Mount Sony E, f/1.8"></label>
+      <button class="btn btn-block" type="submit">Tambah ke Lensa &amp; Aksesori</button>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById("tambah-produk-close").onclick = () => document.getElementById("modal-tambah-produk").hidden = true;
+document.getElementById("tab-tambah-kamera").onclick = () => {
+  document.getElementById("form-kamera").hidden = false;
+  document.getElementById("form-aksesori").hidden = true;
+};
+document.getElementById("tab-tambah-aksesori").onclick = () => {
+  document.getElementById("form-kamera").hidden = true;
+  document.getElementById("form-aksesori").hidden = false;
+};
+</script>
 <div id="modal-bayar" class="modal" hidden>
   <div class="modal-box">
     <button class="modal-close" id="bayar-close" aria-label="Tutup">&times;</button>
@@ -756,6 +793,6 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797014639"></script>
+<script src="app.js?v=1797014641"></script>
 </body>
 </html>

@@ -434,23 +434,6 @@ function bukaDasbor() {
         <button class="btn btn-outline" data-hapus-aksesori="${a.id}">Hapus</button>
       </div></article>`).join("")}
     ${(!kameraToko.length && !kameraSaya.length && !aksesoriSaya.length) ? "<p>Belum ada produk. Tambahkan kamera pertamamu di bawah.</p>" : ""}
-    <h2 id="vendor-tambah">Tambah kamera</h2>
-    <form id="form-kamera" class="card">
-      <label>Nama kamera <input id="km-nama" required placeholder="mis. Sony A7 III"></label>
-      <label>Harga per hari (Rp) <input id="km-harga" type="number" min="1" required></label>
-      <label>Wilayah <select id="km-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
-      <label>Spesifikasi <input id="km-spek" placeholder="mis. Full frame 24.2MP"></label>
-      <button class="btn" type="submit">Tambah ke Katalog</button>
-    </form>
-    <h2>Tambah lensa / aksesori</h2>
-    <form id="form-aksesori" class="card">
-      <label>Nama barang <input id="ak-nama" required placeholder="mis. Lensa Sony 50mm f/1.8"></label>
-      <label>Kategori <select id="ak-kategori"><option>Lensa</option><option>Baterai</option><option>Gimbal</option><option>Memori</option><option>Tripod</option></select></label>
-      <label>Harga per hari (Rp) <input id="ak-harga" type="number" min="1" required></label>
-      <label>Wilayah <select id="ak-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
-      <label>Spesifikasi <input id="ak-spek" placeholder="mis. Mount Sony E, f/1.8"></label>
-      <button class="btn" type="submit">Tambah ke Lensa &amp; Aksesori</button>
-    </form>
     <h2 id="vendor-pertumbuhan">Pertumbuhan bisnis</h2>
     <div class="tumbuh-grid">
       <article class="tumbuh-kartu"><span>⚡</span><h3>Ikut Promo Ngebut</h3>
@@ -482,7 +465,7 @@ function bukaDasbor() {
     ubahStatusBooking(b.dataset.diambil, "Sedang disewa", "Kamera ditandai sudah diambil pelanggan.")));
   document.querySelectorAll("[data-selesai]").forEach((b) => (b.onclick = () =>
     ubahStatusBooking(b.dataset.selesai, "Selesai", "Sewa selesai. Terima kasih!")));
-  const keTambah = () => document.getElementById("vendor-tambah")?.scrollIntoView({ behavior: "smooth" });
+  const keTambah = () => { const m = $("#modal-tambah-produk"); if (m) m.hidden = false; };
   const tp = $("#vendor-tambah-produk"); if (tp) tp.onclick = keTambah;
   const tprod = $("#tumbuh-produk"); if (tprod) tprod.onclick = keTambah;
   const tpromo = $("#tumbuh-promo"); if (tpromo) tpromo.onclick = () => tampilHalaman("harga-vendor");
@@ -540,7 +523,7 @@ function bukaDasbor() {
       spek: $("#km-spek").value.trim() || "-", tersedia: true,
     });
     simpan("keepcam_kamera_vendor", kameraVendor);
-    renderKatalog(); bukaDasbor(); toast("Kamera ditambahkan ke katalog.");
+    renderKatalog(); $("#modal-tambah-produk").hidden = true; bukaDasbor(); toast("Kamera ditambahkan ke katalog.");
   };
 }
 
