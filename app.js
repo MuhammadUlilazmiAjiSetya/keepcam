@@ -20,6 +20,7 @@ let kameraVendor = baca("keepcam_kamera_vendor", []);
 let aksesoriVendor = baca("keepcam_aksesori_vendor", []);
 let stokBawaan = baca("keepcam_stok_bawaan", {});
 const stokProduk = (p) => p.stok ?? stokBawaan[p.id] ?? 1;
+const labelStok = (p) => stokProduk(p) > 0 ? `Stok ${stokProduk(p)} unit` : "Stok habis";
 let banding = new Set();
 let pendingBookingId = null; // kamera yang mau di-booking sebelum login
 let modeAuth = "masuk";
@@ -172,6 +173,8 @@ function wajibLogin(aksi) {
 }
 
 function mintaBooking(id) {
+  const barang = semuaBarang().find((x) => x.id === id);
+  if (barang && stokProduk(barang) === 0) { toast("Maaf, stok " + barang.nama + " sedang habis. Coba kamera lain ya."); return; }
   if (akun()?.peran === "vendor") { toast("Akun vendor fokus mengelola toko. Booking masuk ada di Dasbor Bisnis."); bukaDasbor(); return; }
   if (!akun()) { pendingBookingId = id; wajibLogin(() => {}); return; }
   bukaBooking(id);
@@ -192,7 +195,7 @@ function renderKatalog() {
       </div>
       <div class="listing-body">
         <h3>${k.nama}</h3>
-        <span class="location-line">📍 ${k.wilayah}${k.jarak ? " · " + k.jarak : ""} · ${k.vendor}</span>
+        <span class="location-line">📍 ${k.wilayah}${k.jarak ? " · " + k.jarak : ""} · ${k.vendor} · <strong>${labelStok(k)}</strong></span>
         <div class="facilities"><span>Lensa kit</span><span>Baterai</span><span>Memori</span><span>Tripod</span></div>
         <div class="price-line">
           ${k.hargaCoret ? `<div class="old-price">${rupiah(k.hargaCoret)}</div>` : ""}
@@ -235,7 +238,7 @@ function renderBanding() {
             <div><dt>Vendor</dt><dd>${k.vendor}</dd></div>
             <div><dt>Wilayah</dt><dd>${k.wilayah}${k.jarak ? " · " + k.jarak : ""}</dd></div>
             <div><dt>Spesifikasi</dt><dd>${k.spek}</dd></div>
-            <div><dt>Status</dt><dd>${k.tersedia ? "● Tersedia" : "Tidak tersedia"}</dd></div>
+            <div><dt>Status</dt><dd>${k.tersedia && stokProduk(k) > 0 ? "● Tersedia" : "Tidak tersedia"} · ${labelStok(k)}</dd></div>
           </dl>
           <div class="btn-row">
             <button class="btn btn-outline" data-detail="${k.id}">Detail</button>
@@ -263,7 +266,8 @@ function bukaDetail(id) {
       <p>${k.spek}</p>
       <p><strong>Vendor:</strong> ${k.vendor}<br>
          <strong>Alamat:</strong> ${k.alamat}, ${k.wilayah}<br>
-         <strong>Status:</strong> ${k.tersedia ? "Tersedia" : "Tidak tersedia"}</p>
+         <strong>Status:</strong> ${k.tersedia && stokProduk(k) > 0 ? "Tersedia" : "Tidak tersedia"}<br>
+         <strong>Stok:</strong> ${labelStok(k)}</p>
       <p class="muted">Lokasi vendor dapat dilihat di Google Maps. Jika peta gagal dimuat, alamat di atas tetap berlaku. Serah terima di toko vendor, tanpa upload KTP.</p>
       <div class="btn-row">
         <button class="btn" id="detail-booking">Booking</button>
@@ -615,7 +619,7 @@ function renderAksesori() {
         <span class="dilihat">${a.kategori}</span>
       </div>
       <div class="hasil-isi">
-        <p class="hasil-badge"><span class="badge-umum">Tersedia</span> <span class="rating">★ 4.9</span></p>
+        <p class="hasil-badge"><span class="badge-umum">${stokProduk(a) > 0 ? "Tersedia" : "Habis"}</span> <span class="badge-umum">${labelStok(a)}</span> <span class="rating">★ 4.9</span></p>
         <h3>${a.nama}</h3>
         <p class="hasil-area">${a.wilayah} · ${a.vendor}</p>
         <p class="muted">${a.spek}</p>
@@ -658,7 +662,7 @@ function renderHasilCari() {
         <span class="dilihat">📷 Dilihat ${k.id === "r50" ? "461" : k.id === "a6400" ? "500+" : k.id === "xt30" ? "157" : "421"} kali</span>
       </div>
       <div class="hasil-isi">
-        <p class="hasil-badge"><span class="badge-umum">${k.tersedia ? "Tersedia" : "Tidak tersedia"}</span>
+        <p class="hasil-badge"><span class="badge-umum">${k.tersedia && stokProduk(k) > 0 ? "Tersedia" : "Tidak tersedia"}</span> <span class="badge-umum">${labelStok(k)}</span>
           <span class="rating">★ 4.9</span></p>
         <h3>${k.nama} ${k.vendor}</h3>
         <p class="hasil-area">${k.wilayah}${k.jarak ? " · " + k.jarak : ""}</p>
@@ -722,7 +726,7 @@ function renderUnggulan() {
         <span class="dilihat">⚡ Promo Ngebut</span>
       </div>
       <div class="hasil-isi">
-        <p class="hasil-badge"><span class="badge-umum">${k.tersedia ? "Tersedia" : "Tidak tersedia"}</span>
+        <p class="hasil-badge"><span class="badge-umum">${k.tersedia && stokProduk(k) > 0 ? "Tersedia" : "Tidak tersedia"}</span> <span class="badge-umum">${labelStok(k)}</span>
           <span class="rating">★ 4.9</span></p>
         <h3>${k.nama} ${k.vendor}</h3>
         <p class="hasil-area">${k.wilayah}</p>
@@ -820,7 +824,7 @@ function bukaProfil(tab = null) {
     <article class="hasil-kartu">
       <div class="hasil-foto kecil">${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : ""}</div>
       <div class="hasil-isi">
-        <div class="hasil-badge"><span class="badge-tersedia">Tersedia</span><span class="rating">★ 4.9</span></div>
+        <div class="hasil-badge"><span class="badge-tersedia">${stokProduk(k) > 0 ? "Tersedia" : "Habis"}</span><span class="badge-umum">${labelStok(k)}</span><span class="rating">★ 4.9</span></div>
         <h3>${k.nama} ${k.wilayah}</h3>
         <p class="muted">${k.spek}</p>
         <p class="hasil-harga">${rupiah(k.harga)}<small>/hari</small></p>
