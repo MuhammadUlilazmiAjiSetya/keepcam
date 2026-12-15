@@ -431,3 +431,22 @@ button:active,.chip:active{transform:scale(.97)}
 .campus-logo{width:68px;height:68px;background:#fff;border:1px solid var(--line);padding:6px;overflow:hidden}
 .campus-logo img{width:100%;height:100%;object-fit:contain;background:transparent}
 @media(max-width:480px){.campus-logo{width:54px;height:54px;padding:4px}}
+
+/* Peta kota + titik penyewaan */
+.modal-peta{padding:0}
+.peta-box{background:#fff;width:100%;height:100dvh;display:flex;flex-direction:column}
+.peta-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px}
+.peta-head h2{margin:0;font-size:20px}
+.peta-head p{margin:4px 0 0}
+.peta-close{position:static;flex:none}
+#peta-kota{flex:1;min-height:320px;background:#e8f0e9;z-index:0}
+.peta-foot{display:flex;align-items:center;gap:12px;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.pin-harga{background:#f97316;color:#fff;font-weight:800;font-size:12px;padding:6px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 14px rgba(15,23,42,.35);white-space:nowrap;text-align:center}
+.pin-harga::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:4px solid transparent;border-top-color:#f97316;border-bottom:0}
+.leaflet-div-icon{background:transparent;border:0}
+.peta-popup{font-family:inherit;min-width:180px}
+.peta-popup img{width:100%;height:100px;object-fit:cover;border-radius:10px}
+.peta-popup h3{margin:8px 0 2px;font-size:15px}
+.peta-popup p{margin:2px 0;color:#64748b}
+.peta-popup .harga{color:#0f172a;font-weight:800;font-size:16px}
+.peta-popup button{margin-top:8px;width:100%;background:#f97316;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}

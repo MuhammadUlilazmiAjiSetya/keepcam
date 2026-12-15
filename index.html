@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="styles.css?v=1797014625">
+<link rel="stylesheet" href="styles.css?v=1797014626">
 </head>
 <body>
 <div class="topbar">
@@ -663,6 +663,20 @@
   </div>
 </footer>
 
+<div id="modal-peta" class="modal modal-peta" hidden>
+  <div class="peta-box">
+    <div class="peta-head">
+      <div><h2>🗺️ Peta Penyewaan Kamera</h2><p class="muted">Yogyakarta dan sekitarnya · tap titik harga untuk lihat kameranya</p></div>
+      <button class="modal-close peta-close" id="peta-close" aria-label="Tutup peta">&times;</button>
+    </div>
+    <div id="peta-kota" aria-label="Peta kota Yogyakarta dengan titik penyewaan kamera"></div>
+    <div class="peta-foot">
+      <button class="btn btn-outline" id="peta-lokasi" type="button">📍 Lokasi Saya</button>
+      <span class="muted" id="peta-status">Memuat peta…</span>
+    </div>
+  </div>
+</div>
+
 <div id="modal-install" class="modal" hidden>
   <div class="modal-box install-box">
     <button class="modal-close" id="install-close" aria-label="Tutup">&times;</button>
@@ -726,6 +740,6 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797014624"></script>
+<script src="app.js?v=1797014626"></script>
 </body>
 </html>

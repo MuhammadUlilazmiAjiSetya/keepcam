@@ -1158,3 +1158,125 @@ renderKatalog();
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 })();
+
+
+/* Tombol Peta: peta kota Yogyakarta + titik-titik penyewaan (Leaflet + OpenStreetMap) */
+(function initPetaKota() {
+  const modal = document.getElementById("modal-peta");
+  const status = document.getElementById("peta-status");
+  if (!modal) return;
+  const KOORD_ID = {
+    r50: [-7.7929, 110.3658],   // Malioboro, Kota Yogyakarta
+    a6400: [-7.7710, 110.3770], // Jl. Kaliurang dekat UGM, Sleman
+    xt30: [-7.8870, 110.3290],  // Jl. Parangtritis, Bantul
+    m50: [-7.8005, 110.3595]    // selatan Malioboro, Kota Yogyakarta
+  };
+  const KOORD_WILAYAH = {
+    "Kota Yogyakarta": [-7.7956, 110.3695],
+    "Sleman": [-7.7167, 110.3550],
+    "Bantul": [-7.8881, 110.3286],
+    "Kulon Progo": [-7.8260, 110.1650],
+    "Gunungkidul": [-7.9830, 110.6000]
+  };
+  let map = null;
+  let markers = [];
+  let lokasiMarker = null;
+  function koordKamera(k, i) {
+    if (KOORD_ID[k.id]) return KOORD_ID[k.id];
+    const dasar = KOORD_WILAYAH[k.wilayah] || KOORD_WILAYAH["Kota Yogyakarta"];
+    const geser = ((i % 5) - 2) * 0.006;
+    return [dasar[0] + geser, dasar[1] + geser * 1.4];
+  }
+  function muatAset(tag, attrs) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement(tag);
+      Object.assign(el, attrs);
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.appendChild(el);
+    });
+  }
+  async function bukaPeta() {
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    try {
+      if (!window.L) {
+        if (status) status.textContent = "Memuat peta…";
+        await muatAset("link", { rel: "stylesheet", href: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" });
+        await muatAset("script", { src: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" });
+      }
+      if (!map) {
+        map = L.map("peta-kota", { scrollWheelZoom: true }).setView([-7.82, 110.36], 11);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+      }
+      markers.forEach((m) => m.remove());
+      markers = [];
+      const kamera = semuaKamera();
+      const titik = [];
+      kamera.forEach((k, i) => {
+        const koord = koordKamera(k, i);
+        titik.push(koord);
+        const ikon = L.divIcon({
+          className: "",
+          html: `<div class="pin-harga">📷 ${rupiah(k.harga)}</div>`,
+          iconSize: null,
+          iconAnchor: [44, 34]
+        });
+        const marker = L.marker(koord, { icon: ikon }).addTo(map);
+        marker.bindPopup(`
+          <div class="peta-popup">
+            ${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}">` : ""}
+            <h3>${k.nama}</h3>
+            <p>🏪 ${k.vendor}</p>
+            <p>📍 ${k.alamat || k.wilayah}</p>
+            <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span></p>
+            <button type="button" data-peta-detail="${k.id}">Lihat Detail</button>
+          </div>`);
+        markers.push(marker);
+      });
+      setTimeout(() => {
+        map.invalidateSize();
+        if (titik.length) map.fitBounds(titik, { padding: [50, 50] });
+      }, 80);
+      if (status) status.textContent = kamera.length + " titik penyewaan di peta";
+    } catch (error) {
+      if (status) status.textContent = "Peta gagal dimuat. Cek koneksi internet lalu coba lagi.";
+    }
+  }
+  function tutupPeta() {
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+  const btnPeta = document.getElementById("btn-peta");
+  if (btnPeta) btnPeta.onclick = bukaPeta;
+  document.getElementById("peta-close")?.addEventListener("click", tutupPeta);
+  document.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-peta-detail]");
+    if (btn) {
+      tutupPeta();
+      bukaDetail(btn.dataset.petaDetail);
+    }
+  });
+  document.getElementById("peta-lokasi")?.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      if (status) status.textContent = "Browser ini tidak mendukung lokasi.";
+      return;
+    }
+    if (status) status.textContent = "Mencari lokasimu…";
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const koord = [pos.coords.latitude, pos.coords.longitude];
+      if (map) {
+        if (lokasiMarker) lokasiMarker.remove();
+        lokasiMarker = L.circleMarker(koord, { radius: 9, color: "#2563eb", fillColor: "#3b82f6", fillOpacity: 0.9 })
+          .addTo(map).bindPopup("Kamu di sini").openPopup();
+        map.setView(koord, 13);
+      }
+      if (status) status.textContent = "Lokasi ditemukan, titik biru itu kamu.";
+    }, () => {
+      if (status) status.textContent = "Izin lokasi ditolak. Titik penyewaan tetap bisa dilihat.";
+    });
+  });
+})();
