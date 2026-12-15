@@ -536,3 +536,7 @@ body.mode-vendor .profil-menu [data-profil="voucher"]{display:none}
 #page-dasbor .card{border:1.5px solid #dbe4f0;border-radius:14px;box-shadow:0 4px 14px rgba(15,39,72,.05)}
 #page-dasbor .badge{background:#fff1e6;color:#c2410c;font-weight:800}
 .tumbuh-kartu{border:1.5px solid #dbe4f0;border-top:4px solid #f97316;box-shadow:0 4px 14px rgba(15,39,72,.05)}
+
+/* Perbaikan dasbor: tanpa sisa render & nama toko terbaca */
+#page-dasbor{content-visibility:visible;contain-intrinsic-size:none;padding-top:22px}
+#page-dasbor .vendor-hero h2{color:#fff}
