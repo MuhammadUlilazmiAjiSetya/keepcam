@@ -23,6 +23,12 @@ let pendingBookingId = null; // kamera yang mau di-booking sebelum login
 let modeAuth = "masuk";
 let carouselPromoSiap = false; // carousel promo baru siap setelah inisialisasi di bawah
 
+// Akun vendor demo untuk simulasi POV vendor (toko sama dengan kamera bawaan,
+// jadi booking pelanggan untuk Toko Kamera Jogja langsung masuk ke dasbornya).
+if (!pengguna.some((u) => u.email === "vendor@keepcam.id")) {
+  pengguna.push({ nama: "Vendor Demo", email: "vendor@keepcam.id", sandi: "vendor123", peran: "vendor", toko: "Toko Kamera Jogja" });
+  simpan("keepcam_pengguna", pengguna);
+}
 const akun = () => pengguna.find((u) => u.email === sesi) || null;
 const semuaKamera = () => [...KAMERA_BAWAAN, ...kameraVendor];
 
@@ -95,6 +101,7 @@ function bukaAuth(mode, pesan = "", peran = null) {
   $("#auth-pesan").textContent = pesan;
   $("#auth-error").textContent = "";
   $("#auth-peran").value = peranTerpilih;
+  $("#auth-demo-vendor").hidden = !(mode === "masuk" && peranTerpilih === "vendor");
   $("#field-nama").hidden = mode !== "daftar";
   $("#field-peran").hidden = true;
   $("#field-toko").hidden = mode !== "daftar" || peranTerpilih !== "vendor";
@@ -116,6 +123,14 @@ $("#auth-peran").onchange = () => {
   $("#field-toko").hidden = modeAuth !== "daftar" || $("#auth-peran").value !== "vendor";
 };
 $("#auth-close").onclick = () => ($("#modal-auth").hidden = true);
+$("#auth-demo-vendor").onclick = () => {
+  sesi = "vendor@keepcam.id";
+  simpan("keepcam_sesi", sesi);
+  $("#modal-auth").hidden = true;
+  renderAuthArea();
+  bukaDasbor();
+  toast("Masuk sebagai Vendor Demo (Toko Kamera Jogja).");
+};
 
 $("#form-auth").onsubmit = (e) => {
   e.preventDefault();
@@ -328,7 +343,7 @@ function bukaBookingSaya() {
     <article class="card" style="margin-bottom:14px">
       <h3>${b.kamera}</h3>
       <p>${b.vendor} · ${b.mulai} s.d. ${b.selesai}</p>
-      <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong></p>
+      <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong>${b.metodeBayar ? " · Bayar via " + b.metodeBayar : ""}</p>
       <span class="badge-umum">${b.status}</span>
       ${b.status === "Menunggu pembayaran DP" ? `<div class="btn-row" style="margin-top:12px"><button class="btn" type="button" data-bayar-dp="${b.id}">💳 Lanjut Bayar DP</button></div>` : ""}
     </article>`).join("")
@@ -356,10 +371,15 @@ function bukaDasbor() {
     ${bookingMasuk.length ? bookingMasuk.map((b) => `
       <article class="card" style="margin-bottom:14px">
         <h3>${b.kamera}</h3><p>${b.email} · ${b.mulai} s.d. ${b.selesai}</p>
-        <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong></p>
+        <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong>${b.metodeBayar ? " · Bayar via " + b.metodeBayar : ""}</p>
         <span class="badge">${b.status}</span>
         ${b.status === "Menunggu verifikasi DP" ? `<div class="btn-row"><button class="btn" data-konfirmasi="${b.id}">Konfirmasi DP</button></div>` : ""}
       </article>`).join("") : "<p>Belum ada booking masuk.</p>"}
+    ${KAMERA_BAWAAN.filter((k) => k.vendor === u.toko).length ? `
+    <h2>Kamera toko di katalog</h2>
+    ${KAMERA_BAWAAN.filter((k) => k.vendor === u.toko).map((k) => `
+      <article class="card" style="margin-bottom:14px"><h3>${k.nama}</h3>
+      <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span> · ${k.wilayah} · ${k.alamat}</p></article>`).join("")}` : ""}
     <h2>Kamera saya</h2>
     ${kameraSaya.map((k) => `
       <article class="card" style="margin-bottom:14px"><h3>${k.nama}</h3>
@@ -692,7 +712,7 @@ function bukaProfil(tab = "kamera-saya") {
   const daftarBooking = milik.length ? milik.map((b) => `
     <article class="card" style="margin-bottom:14px"><h3>${b.kamera}</h3>
     <p>${b.vendor} · ${b.mulai} s.d. ${b.selesai}</p>
-    <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong></p>
+    <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong>${b.metodeBayar ? " · Bayar via " + b.metodeBayar : ""}</p>
     <span class="badge">${b.status}</span></article>`).join("")
     : "<p>Belum ada data di sini.</p>";
   const panel = {
