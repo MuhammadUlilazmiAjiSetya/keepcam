@@ -398,3 +398,14 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 .hero .vanta-canvas{position:absolute;inset:0;opacity:.38;pointer-events:none}
 .hero-inner{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.hero .vanta-canvas{display:none}}
+
+/* Download App: pasang KeepCam sebagai aplikasi pintasan (PWA) */
+.install-box{text-align:center}
+.install-icon{border-radius:18px;margin:4px auto 10px;display:block}
+.install-steps{text-align:left;background:#fff7f1;border:1px solid #ffe0c7;border-radius:14px;padding:12px 16px;margin:14px 0;line-height:1.55}
+.install-steps p{margin:6px 0}
+.install-btn{width:100%;justify-content:center}
+.install-note{min-height:1.2em}
+@media(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){
+  .download-app-link{display:none!important}
+}

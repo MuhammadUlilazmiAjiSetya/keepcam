@@ -1062,3 +1062,58 @@ renderKatalog();
     console.warn("Vanta hero tidak jalan:", error);
   }
 })();
+
+
+/* Download App: pasang KeepCam di layar utama (PWA, sama seperti aplikasi Ku) */
+(function initInstallApp() {
+  let installPrompt = null;
+  const modal = document.getElementById("modal-install");
+  const note = document.getElementById("install-note");
+  const isInstalled = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: fullscreen)").matches ||
+    window.matchMedia("(display-mode: minimal-ui)").matches ||
+    window.navigator.standalone === true;
+  function hideDownloadLinks() {
+    document.querySelectorAll(".download-app-link").forEach((link) => { link.hidden = true; });
+  }
+  if (isInstalled()) hideDownloadLinks();
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+  window.addEventListener("appinstalled", () => {
+    hideDownloadLinks();
+    if (modal) modal.hidden = true;
+  });
+  async function startInstall() {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      installPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        if (note) note.textContent = "KeepCam sedang dipasang. Cek ikonnya di layar utama HP-mu.";
+      } else if (note) {
+        note.textContent = "Pemasangan dibatalkan. Kamu bisa pasang kapan saja lewat menu browser.";
+      }
+      return;
+    }
+    if (note) {
+      note.textContent = "Tombol pasang otomatis belum tersedia di browser ini. Ikuti langkah manual di atas ya.";
+    }
+  }
+  document.querySelectorAll(".download-app-link").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (isInstalled()) { hideDownloadLinks(); return; }
+      if (modal) modal.hidden = false;
+      if (installPrompt) startInstall();
+    });
+  });
+  document.getElementById("install-now")?.addEventListener("click", startInstall);
+  document.getElementById("install-close")?.addEventListener("click", () => { if (modal) modal.hidden = true; });
+  modal?.addEventListener("click", (event) => { if (event.target === modal) modal.hidden = true; });
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
