@@ -1397,7 +1397,7 @@ function bukaPembayaran(bookingId) {
         <h2 class="bayar-judul">Bayar pakai ${METODE[metode].nama}</h2>
         <p class="muted" style="text-align:center">DP <strong>${rupiah(b.dp)}</strong> · sisa waktu <strong id="bayar-hitungan">15:00</strong></p>
         <div id="detail-metode">${detailMetode()}</div>
-        <button class="btn btn-block" type="button" id="sudah-bayar">✅ Saya Sudah Bayar ${rupiah(b.dp)}</button>
+        <button class="btn btn-block" type="button" id="sudah-bayar">Bayar Sekarang</button>
         <button class="btn btn-outline btn-block" type="button" id="kembali-langkah-2" style="margin-top:10px">← Ganti Metode Pembayaran</button>`;
       const salin = document.getElementById("salin-tujuan");
       if (salin) salin.onclick = async () => {
