@@ -1034,3 +1034,31 @@ if (window.lucide) lucide.createIcons();
 
 renderAuthArea();
 renderKatalog();
+
+
+/* Vanta.js NET: background hero beranda, oranye di atas putih */
+(function initVantaHero() {
+  const hero = document.getElementById("vanta-hero");
+  if (!hero || !window.VANTA || !window.VANTA.NET) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try {
+    window.VANTA.NET({
+      el: hero,
+      mouseControls: true,
+      touchControls: true,
+      gyroControls: false,
+      minHeight: 200,
+      minWidth: 200,
+      scale: 1,
+      scaleMobile: 1,
+      color: 0xf97316,
+      backgroundColor: 0xffffff,
+      points: 9,
+      maxDistance: 22,
+      spacing: 17,
+      showDots: true
+    });
+  } catch (error) {
+    console.warn("Vanta hero tidak jalan:", error);
+  }
+})();
