@@ -518,3 +518,21 @@ body.mode-vendor .profil-menu [data-profil="pengajuan"],
 body.mode-vendor .profil-menu [data-profil="riwayat"],
 body.mode-vendor .profil-menu [data-profil="poin"],
 body.mode-vendor .profil-menu [data-profil="voucher"]{display:none}
+
+/* Dasbor vendor tegas & ringkas */
+#page-dasbor{background:#f4f7fb}
+#page-dasbor .section-heading h2{font-size:26px;letter-spacing:-.02em}
+.vendor-hero{padding:20px;border-radius:18px;box-shadow:0 14px 30px rgba(15,39,72,.22)}
+.vendor-hero h2{font-size:24px}
+.vendor-aksi .btn{padding:10px 14px;font-size:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0 22px}
+@media(min-width:760px){.stat-grid{grid-template-columns:repeat(3,1fr)}}
+.stat-bisnis{padding:14px 16px;border:1.5px solid #dbe4f0;border-top:4px solid #173f73;border-radius:14px;box-shadow:0 4px 14px rgba(15,39,72,.06)}
+.stat-bisnis.stat-utama{border-top-color:#f97316;background:#fff8f2}
+.stat-ikon{font-size:18px}
+.stat-bisnis h3{font-size:21px;font-weight:800;color:#0f2748;margin:4px 0 2px;letter-spacing:-.01em}
+.stat-bisnis p{margin:0;font-size:12.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em}
+#page-dasbor h2{font-size:20px;color:#0f2748;margin:22px 0 12px}
+#page-dasbor .card{border:1.5px solid #dbe4f0;border-radius:14px;box-shadow:0 4px 14px rgba(15,39,72,.05)}
+#page-dasbor .badge{background:#fff1e6;color:#c2410c;font-weight:800}
+.tumbuh-kartu{border:1.5px solid #dbe4f0;border-top:4px solid #f97316;box-shadow:0 4px 14px rgba(15,39,72,.05)}

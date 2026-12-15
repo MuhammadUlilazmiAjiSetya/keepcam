@@ -396,13 +396,13 @@ function bukaDasbor() {
         <button class="btn btn-outline" type="button" id="vendor-pratinjau">Lihat Tampilan Toko</button>
       </div>
     </div>
-    <div class="grid grid-3">
-      <article class="card stat-bisnis"><h3>${rupiah(dpMasuk)}</h3><p class="muted">DP terkonfirmasi masuk</p></article>
-      <article class="card stat-bisnis"><h3>${rupiah(nilaiBooking)}</h3><p class="muted">Nilai semua booking masuk</p></article>
-      <article class="card stat-bisnis"><h3>${perluTindakan.length}</h3><p class="muted">Booking perlu tindakan</p></article>
-      <article class="card stat-bisnis"><h3>${bookingMasuk.length}</h3><p class="muted">Total booking masuk</p></article>
-      <article class="card stat-bisnis"><h3>${produkAktif}</h3><p class="muted">Produk aktif di katalog</p></article>
-      <article class="card stat-bisnis"><h3>${u.paket || "Gratis"}</h3><p class="muted">Paket promosi toko</p></article>
+    <div class="stat-grid">
+      <article class="card stat-bisnis stat-utama"><span class="stat-ikon">💰</span><h3>${rupiah(dpMasuk)}</h3><p>DP Terkonfirmasi</p></article>
+      <article class="card stat-bisnis"><span class="stat-ikon">📈</span><h3>${rupiah(nilaiBooking)}</h3><p>Nilai Booking Masuk</p></article>
+      <article class="card stat-bisnis"><span class="stat-ikon">🔔</span><h3>${perluTindakan.length}</h3><p>Perlu Tindakan</p></article>
+      <article class="card stat-bisnis"><span class="stat-ikon">🧾</span><h3>${bookingMasuk.length}</h3><p>Total Booking</p></article>
+      <article class="card stat-bisnis"><span class="stat-ikon">📷</span><h3>${produkAktif}</h3><p>Produk Aktif</p></article>
+      <article class="card stat-bisnis"><span class="stat-ikon">⭐</span><h3>${u.paket || "Gratis"}</h3><p>Paket Promosi</p></article>
     </div>
     <h2 id="vendor-booking">Booking masuk</h2>
     ${bookingMasuk.length ? bookingMasuk.map((b) => `
