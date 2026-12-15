@@ -512,7 +512,7 @@ function bukaDasbor() {
       gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900",
     });
     simpan("keepcam_aksesori_vendor", aksesoriVendor);
-    bukaDasbor(); toast("Lensa/aksesori ditambahkan, langsung tampil di halaman Lensa & Aksesori.");
+    $("#modal-tambah-produk").hidden = true; bukaDasbor(); toast("Lensa/aksesori ditambahkan, langsung tampil di halaman Lensa & Aksesori.");
   };
   $("#form-kamera").onsubmit = (e) => {
     e.preventDefault();
