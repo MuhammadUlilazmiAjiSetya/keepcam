@@ -701,3 +701,18 @@ body.mode-login .topbar #nav-promosi{display:none!important}
   .detail-info{grid-template-columns:1fr}
   .detail-aksi-utama{grid-template-columns:1fr}
 }
+
+/* Notifikasi & ulasan */
+.rating-line{display:block;color:#b45309;font-weight:700;font-size:13.5px;margin-top:3px}
+.notif-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;
+  border:1.5px solid var(--line);border-radius:16px;padding:15px 17px;margin:0 0 12px;cursor:pointer}
+.notif-item:hover{border-color:var(--orange)}
+.notif-ikon{width:48px;height:48px;border-radius:16px;background:#fff1e6;flex:none;
+  display:grid;place-items:center;font-size:23px}
+.notif-teks{flex:1;min-width:0}
+.notif-teks strong{display:block;color:var(--navy);font-size:16px}
+.notif-teks small{color:var(--muted);line-height:1.45}
+.ulasan-item{background:#fff;border:1.5px solid var(--line);border-radius:16px;
+  padding:15px 17px;margin:0 0 12px}
+.ulasan-kepala{display:flex;justify-content:space-between;gap:12px;color:var(--navy)}
+.ulasan-item p{margin:7px 0 0;color:#45546a;line-height:1.55}

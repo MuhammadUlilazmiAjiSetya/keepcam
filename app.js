@@ -197,6 +197,7 @@ function renderKatalog() {
       <div class="listing-body">
         <h3>${k.nama}</h3>
         <span class="location-line">📍 ${k.wilayah}${k.jarak ? " · " + k.jarak : ""} · ${k.vendor} · <strong>${labelStok(k)}</strong></span>
+        <span class="rating-line" data-rating-produk="${k.id}">☆ Belum ada ulasan</span>
         <div class="facilities"><span>Lensa kit</span><span>Baterai</span><span>Memori</span><span>Tripod</span></div>
         <div class="price-line">
           ${k.hargaCoret ? `<div class="old-price">${rupiah(k.hargaCoret)}</div>` : ""}
@@ -287,6 +288,8 @@ function bukaDetail(id) {
         </div>
       </div>
     </div>
+    <h2 class="detail-lain-judul">Ulasan pelanggan</h2>
+    <div id="detail-ulasan" data-produk="${k.id}"><p class="muted">Memuat ulasan…</p></div>
     <h2 class="detail-lain-judul">Kamera lainnya</h2>
     <div class="grid grid-4">
       ${semuaKamera().filter((x) => x.id !== id).slice(0, 4).map((x) => `
@@ -370,6 +373,8 @@ function bukaBookingSaya() {
       <p>Total <strong>${rupiah(b.total)}</strong> · DP <strong>${rupiah(b.dp)}</strong>${b.metodeBayar ? " · Bayar via " + b.metodeBayar : ""}</p>
       <span class="badge-umum">${b.status}</span>
       ${b.status === "Menunggu pembayaran DP" ? `<div class="btn-row" style="margin-top:12px"><button class="btn" type="button" data-bayar-dp="${b.id}">💳 Lanjut Bayar DP</button></div>` : ""}
+      ${b.status === "Selesai" && !b.ulasan ? `<div class="btn-row" style="margin-top:12px"><button class="btn btn-outline" type="button" data-ulasan="${b.id}">⭐ Beri Ulasan</button></div>` : ""}
+      ${b.ulasan ? `<p class="muted">Ulasanmu: ${"⭐".repeat(b.ulasan)}</p>` : ""}
     </article>`).join("")
     : "<p>Belum ada booking. Yuk cari kamera di Beranda.</p>";
   document.querySelectorAll("[data-bayar-dp]").forEach((btn) =>
