@@ -3,7 +3,7 @@
 (function () {
   const config = {
     apiKey: "AIzaSyCMa0MUOKXhF4fp9eAWi5LlknLGRuFC2r0",
-    authDomain: "keepcam.vercel.app",
+    authDomain: "keepcam-e25a4.firebaseapp.com",
     projectId: "keepcam-e25a4",
     storageBucket: "keepcam-e25a4.firebasestorage.app",
     messagingSenderId: "360132504047",
