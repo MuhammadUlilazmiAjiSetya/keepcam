@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="styles.css?v=1797014641">
+<link rel="stylesheet" href="styles.css?v=1797014643">
 </head>
 <body>
 <div class="topbar">
@@ -681,6 +681,7 @@
       <button class="btn btn-outline" type="button" id="tab-tambah-aksesori">🔭 Lensa &amp; Aksesori</button>
     </div>
     <form id="form-kamera">
+      <label>Foto kamera <input id="km-gambar" type="file" accept="image/*"></label><img id="km-pratinjau" class="pratinjau-produk" alt="Pratinjau foto kamera" hidden>
       <label>Nama kamera <input id="km-nama" required placeholder="mis. Sony A7 III"></label>
       <label>Harga per hari (Rp) <input id="km-harga" type="number" min="1" required></label>
       <label>Wilayah <select id="km-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
@@ -688,6 +689,7 @@
       <button class="btn btn-block" type="submit">Tambah ke Katalog</button>
     </form>
     <form id="form-aksesori" hidden>
+      <label>Foto barang <input id="ak-gambar" type="file" accept="image/*"></label><img id="ak-pratinjau" class="pratinjau-produk" alt="Pratinjau foto barang" hidden>
       <label>Nama barang <input id="ak-nama" required placeholder="mis. Lensa Sony 50mm f/1.8"></label>
       <label>Kategori <select id="ak-kategori"><option>Lensa</option><option>Baterai</option><option>Gimbal</option><option>Memori</option><option>Tripod</option></select></label>
       <label>Harga per hari (Rp) <input id="ak-harga" type="number" min="1" required></label>
@@ -793,6 +795,6 @@ document.getElementById("tab-tambah-aksesori").onclick = () => {
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797014642"></script>
+<script src="app.js?v=1797014643"></script>
 </body>
 </html>

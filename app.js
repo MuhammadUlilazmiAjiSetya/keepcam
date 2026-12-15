@@ -359,6 +359,27 @@ function bukaBookingSaya() {
   tampilHalaman("booking-saya");
 }
 
+
+function bacaGambarProduk(input) {
+  return new Promise((resolve) => {
+    const file = input?.files?.[0];
+    if (!file) { resolve(""); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const skala = Math.min(1, 900 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * skala);
+      canvas.height = Math.round(img.height * skala);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(""); };
+    img.src = url;
+  });
+}
+
 // ---------- Dasbor vendor ----------
 function bukaDasbor() {
   const u = akun();
@@ -502,25 +523,33 @@ function bukaDasbor() {
     aksesoriVendor = aksesoriVendor.filter((x) => x.id !== b.dataset.hapusAksesori);
     simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaDasbor();
   }));
-  $("#form-aksesori").onsubmit = (e) => {
+  [["#km-gambar", "#km-pratinjau"], ["#ak-gambar", "#ak-pratinjau"]].forEach(([inp, prev]) => {
+    const el = $(inp); if (el) el.onchange = async () => {
+      const data = await bacaGambarProduk(el);
+      const img = $(prev);
+      if (img && data) { img.src = data; img.hidden = false; }
+    };
+  });
+  $("#form-aksesori").onsubmit = async (e) => {
     e.preventDefault();
     aksesoriVendor.push({
       id: "a" + Date.now(), pemilik: sesi, nama: $("#ak-nama").value.trim(),
       kategori: $("#ak-kategori").value, harga: Number($("#ak-harga").value),
       vendor: u.toko, wilayah: $("#ak-wilayah").value, alamat: u.toko,
       spek: $("#ak-spek").value.trim() || "-", tersedia: true,
-      gambar: "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900",
+      gambar: (await bacaGambarProduk($("#ak-gambar"))) || "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900",
     });
     simpan("keepcam_aksesori_vendor", aksesoriVendor);
     $("#modal-tambah-produk").hidden = true; bukaDasbor(); toast("Lensa/aksesori ditambahkan, langsung tampil di halaman Lensa & Aksesori.");
   };
-  $("#form-kamera").onsubmit = (e) => {
+  $("#form-kamera").onsubmit = async (e) => {
     e.preventDefault();
     kameraVendor.push({
       id: "v" + Date.now(), pemilik: sesi, nama: $("#km-nama").value.trim(),
       harga: Number($("#km-harga").value), vendor: u.toko,
       wilayah: $("#km-wilayah").value, alamat: u.toko,
       spek: $("#km-spek").value.trim() || "-", tersedia: true,
+      gambar: (await bacaGambarProduk($("#km-gambar"))) || "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg?auto=compress&cs=tinysrgb&w=900",
     });
     simpan("keepcam_kamera_vendor", kameraVendor);
     renderKatalog(); $("#modal-tambah-produk").hidden = true; bukaDasbor(); toast("Kamera ditambahkan ke katalog.");
