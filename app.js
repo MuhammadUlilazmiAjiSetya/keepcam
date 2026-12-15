@@ -11,7 +11,7 @@ const KAMERA_BAWAAN = [
 const $ = (s) => document.querySelector(s);
 const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const simpan = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const simpan = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); if (window.__sinkron) window.__sinkron(k, v); };
 
 let pengguna = baca("keepcam_pengguna", []);      // {nama,email,sandi,peran,toko}
 let sesi = baca("keepcam_sesi", null);            // email pengguna yang login
@@ -338,7 +338,7 @@ function bukaBooking(id) {
     const hasil = hitung();
     if (!hasil) { toast("Periksa lagi tanggal sewanya ya."); return; }
     const bookingBaru = {
-      id: "BK" + Date.now(), email: sesi, produkId: k.id, kamera: k.nama, vendor: k.vendor,
+      id: "BK" + Date.now(), email: sesi, pelanggan: akun()?.uid || "", namaPelanggan: akun()?.nama || "", produkId: k.id, kamera: k.nama, vendor: k.vendor, vendorUid: k.pemilikUid || "",
       mulai: $("#bk-mulai").value, selesai: $("#bk-selesai").value,
       total: hasil.total, dp: hasil.dp, status: "Menunggu pembayaran DP",
     };
@@ -373,13 +373,13 @@ function bacaGambarProduk(input) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const skala = Math.min(1, 900 / Math.max(img.width, img.height));
+      const skala = Math.min(1, 640 / Math.max(img.width, img.height));
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(img.width * skala);
       canvas.height = Math.round(img.height * skala);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.82));
+      resolve(canvas.toDataURL("image/jpeg", 0.72));
     };
     img.onerror = () => { URL.revokeObjectURL(url); resolve(""); };
     img.src = url;
