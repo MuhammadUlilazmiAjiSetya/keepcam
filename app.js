@@ -388,7 +388,7 @@ function bukaDasbor() {
   $("#dasbor-isi").innerHTML = `
     <div class="vendor-hero">
       <span class="eyebrow-vendor">Pusat Bisnis Vendor</span>
-      <h2>${u.toko}</h2>
+      <h2 class="toko-nama">${u.toko}</h2>
       <p>Paket ${u.paket || "Gratis"} · Kelola booking, produk, pendapatan, dan promosi tokomu dari sini.</p>
       <div class="vendor-aksi">
         <button class="btn" type="button" id="vendor-tambah-produk">+ Tambah Produk</button>

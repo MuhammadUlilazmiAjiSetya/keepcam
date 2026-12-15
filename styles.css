@@ -414,7 +414,7 @@ input:focus,select:focus{outline:2px solid rgba(255,116,29,.35);border-color:var
 body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .page{animation:page-in .38s cubic-bezier(.22,.8,.28,1)}
 @keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.section{content-visibility:auto;contain-intrinsic-size:auto 520px}
+.section{content-visibility:visible}
 img{background:#f1f5f9}
 button,a,.chip,.promo-card,.kamera-card{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,color .18s ease,border-color .18s ease}
 button:active,.chip:active{transform:scale(.97)}
@@ -540,3 +540,7 @@ body.mode-vendor .profil-menu [data-profil="voucher"]{display:none}
 /* Perbaikan dasbor: tanpa sisa render & nama toko terbaca */
 #page-dasbor{content-visibility:visible;contain-intrinsic-size:none;padding-top:22px}
 #page-dasbor .vendor-hero h2{color:#fff}
+
+.vendor-hero .toko-nama{color:#ffffff!important;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+
+body.mode-vendor .topbar{display:none!important}
