@@ -568,3 +568,5 @@ body.mode-vendor .topbar{display:none!important}
 .stok-btn{width:34px;height:34px;border-radius:10px;border:1.5px solid #f97316;background:#fff;color:#ea580c;font-size:18px;font-weight:800;cursor:pointer}
 .stok-angka{min-width:44px;text-align:center;font-size:17px;font-weight:800;color:#0f2748;background:#f4f7fb;border:1.5px solid #dbe4f0;border-radius:10px;padding:6px 8px;cursor:pointer}
 .stok-habis{color:#dc2626;font-weight:800;font-size:13px}
+
+body.mode-vendor .mobile-nav a{padding:13px 4px}
