@@ -1214,7 +1214,7 @@ $("#form-iklan").onsubmit = (e) => {
 };
 $("#btn-daftar-toko").onclick = bukaDaftarVendor;
 $("#nav-promosi").onclick = (e) => { e.preventDefault(); bukaDaftarVendor(); };
-$("#nav-promosi-mobile").onclick = (e) => { e.preventDefault(); bukaDaftarVendor(); };
+$("#nav-promosi-mobile").onclick = (e) => { e.preventDefault(); if (akun()?.peran === "vendor") { bukaDasbor(); setTimeout(() => document.querySelector("#vendor-pertumbuhan")?.scrollIntoView({ behavior: "smooth" }), 80); } else bukaDaftarVendor(); };
 // Menu dropdown Cari Apa?
 const menuCariApa = $("#menu-cari-apa");
 const dropdownCariApa = $("#dropdown-cari-apa");
