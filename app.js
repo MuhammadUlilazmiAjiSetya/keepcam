@@ -1326,6 +1326,7 @@ function bukaPembayaran(bookingId) {
         <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${data}" alt="Kode QRIS pembayaran DP KeepCam">
         <div class="bayar-dp">${rupiah(b.dp)}</div>
         <small class="muted">Scan kode ini pakai DANA, OVO, GoPay, atau m-banking. Nominal sudah termasuk DP 50%.</small>
+        <button class="btn btn-outline" type="button" id="unduh-qris" style="margin-top:12px">⬇ Download QRIS</button>
       </div>`;
     }
     if (metode === "tunai") {
@@ -1342,7 +1343,7 @@ function bukaPembayaran(bookingId) {
       <ol class="bayar-langkah">
         <li>Buka aplikasi ${METODE[metode].nama.replace("Transfer ", "")} kamu.</li>
         <li>Transfer tepat <strong>${rupiah(b.dp)}</strong> ke nomor di atas.</li>
-        <li>Kembali ke sini dan tekan <strong>Saya Sudah Bayar</strong>.</li>
+        <li>Kembali ke sini dan tekan <strong>Bayar Sekarang</strong>.</li>
       </ol>`;
   }
   function indikator() {
@@ -1403,6 +1404,27 @@ function bukaPembayaran(bookingId) {
       if (salin) salin.onclick = async () => {
         try { await navigator.clipboard.writeText(NOMOR[metode]); toast("Nomor tujuan disalin."); }
         catch { toast("Salin manual nomor tujuannya ya."); }
+      };
+      const unduh = document.getElementById("unduh-qris");
+      if (unduh) unduh.onclick = async () => {
+        const dataQr = encodeURIComponent(`KeepCam DP ${b.id} ${b.kamera} ${rupiah(b.dp)} ${b.vendor}`);
+        const urlQr = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=16&data=${dataQr}`;
+        try {
+          const res = await fetch(urlQr);
+          if (!res.ok) throw new Error("unduh gagal");
+          const blob = await res.blob();
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `QRIS-KeepCam-${b.id}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          toast("QRIS tersimpan, cek folder unduhan/galeri ya.");
+        } catch {
+          window.open(urlQr, "_blank");
+          toast("Tekan lama gambar QR untuk menyimpannya.");
+        }
       };
       document.getElementById("sudah-bayar").onclick = prosesBayar;
       document.getElementById("kembali-langkah-2").onclick = () => { langkah = 2; gambar(); };
