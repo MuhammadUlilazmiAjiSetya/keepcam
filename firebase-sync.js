@@ -152,7 +152,7 @@
     return profil;
   }
 
-  let peranPending = null, tokoPending = "";
+  let peranPending = localStorage.getItem("kc_peran_pending"), tokoPending = localStorage.getItem("kc_toko_pending") || "";
   auth.onAuthStateChanged(async (user) => {
     berhenti.forEach((f) => f()); berhenti = [];
     if (!user) {
@@ -165,7 +165,7 @@
     uidSaya = user.uid;
     try {
       const profil = await muatProfil(user, peranPending, tokoPending);
-      peranPending = null; tokoPending = "";
+      peranPending = null; tokoPending = ""; localStorage.removeItem("kc_peran_pending"); localStorage.removeItem("kc_toko_pending");
       renderAuthArea();
       dengarkanProduk();
       dengarkanBooking(profil);
@@ -229,12 +229,11 @@
     }
     peranPending = peranTerpilih;
     tokoPending = $("#auth-toko").value.trim();
-    if (peranTerpilih === "vendor" && !tokoPending) {
-      tokoPending = prompt("Nama toko kamu apa?") || "Toko Saya";
-    }
+    localStorage.setItem("kc_peran_pending", peranPending);
+    localStorage.setItem("kc_toko_pending", tokoPending);
     try {
-      await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-      selesaiAuth();
+      // Redirect, bukan popup: popup Google sering diblokir browser HP.
+      await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
     } catch (err) {
       $("#auth-error").textContent = pesanError(err);
     }

@@ -111,7 +111,7 @@ function bukaAuth(mode, pesan = "", peran = null) {
   $("#auth-demo-vendor").hidden = !(mode === "masuk" && peranTerpilih === "vendor");
   $("#field-nama").hidden = mode !== "daftar";
   $("#field-peran").hidden = true;
-  $("#field-toko").hidden = mode !== "daftar" || peranTerpilih !== "vendor";
+  $("#field-toko").hidden = peranTerpilih !== "vendor";
   $("#auth-switch").innerHTML = mode === "daftar"
     ? `Sudah punya akun KeepCam? <a href="#" id="ke-masuk">Masuk</a>`
     : `Belum punya akun KeepCam? <a href="#" id="ke-daftar">Daftar Sekarang</a>`;
@@ -127,7 +127,7 @@ document.querySelectorAll("[data-sosial]").forEach((b) => b.onclick = () =>
 $("#lupa-sandi").onclick = (e) => { e.preventDefault(); tampilHalaman("bantuan"); $("#modal-auth").hidden = true; };
 
 $("#auth-peran").onchange = () => {
-  $("#field-toko").hidden = modeAuth !== "daftar" || $("#auth-peran").value !== "vendor";
+  $("#field-toko").hidden = $("#auth-peran").value !== "vendor";
 };
 $("#auth-close").onclick = () => ($("#modal-auth").hidden = true);
 $("#auth-demo-vendor").onclick = () => {
