@@ -426,3 +426,8 @@ button:active,.chip:active{transform:scale(.97)}
   .page,.modal:not([hidden]) .modal-box{animation:none}
   button,a,.chip,.promo-card,.kamera-card{transition:none}
 }
+
+/* Logo kampus asli di Rental Sekitar Kampus */
+.campus-logo{width:68px;height:68px;background:#fff;border:1px solid var(--line);padding:6px;overflow:hidden}
+.campus-logo img{width:100%;height:100%;object-fit:contain;background:transparent}
+@media(max-width:480px){.campus-logo{width:54px;height:54px;padding:4px}}
