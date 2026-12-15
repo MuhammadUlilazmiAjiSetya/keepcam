@@ -1356,8 +1356,9 @@ function bukaPembayaran(bookingId) {
     if (langkah === 1) {
       isi.innerHTML = `
         ${indikator()}
-        <div class="bayar-sukses">🎉</div>
-        <h2 class="bayar-judul">Booking Berhasil!</h2>
+        <div class="bayar-sukses">📝</div>
+        <h2 class="bayar-judul">Rincian Booking</h2>
+        <p class="muted" style="text-align:center;margin-top:-4px">Booking kamu sudah tercatat. Bayar DP untuk mengunci kameranya.</p>
         <p class="muted" style="text-align:center">Kode booking <strong>${b.id}</strong><br>${b.kamera} · ${b.vendor}<br>${b.mulai} s.d. ${b.selesai}</p>
         <div class="bayar-timer">⏳ Selesaikan pembayaran DP dalam <span id="bayar-hitungan">15:00</span></div>
         <div class="bayar-rincian">
