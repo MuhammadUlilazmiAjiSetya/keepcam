@@ -593,3 +593,45 @@ body.mode-vendor .mobile-nav a{padding:13px 4px}
 .produk-ringkas{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .produk-ringkas h3{margin:0 0 2px}
 .produk-ringkas p{margin:0}
+
+/* Login profesional */
+#modal-auth{background:rgba(10,18,32,.62);backdrop-filter:blur(6px)}
+.auth-box{max-width:440px;padding:0 30px 30px;border-radius:24px;overflow:hidden}
+.auth-kepala{margin:0 -30px 22px;padding:20px 30px;display:flex;align-items:center;gap:14px;color:#fff;
+  background:linear-gradient(120deg,#0d2138,#123a63 55%,#ff741d 130%)}
+.auth-logo{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.14);
+  display:grid;place-items:center;font-size:24px;flex:none}
+.auth-kepala strong{display:block;font-size:21px;font-family:"Plus Jakarta Sans",sans-serif;letter-spacing:.2px}
+.auth-kepala small{opacity:.82;font-size:13px}
+.auth-box .modal-close{color:#fff;top:16px;right:18px;z-index:2}
+.auth-box h2{font-size:24px;color:var(--navy)}
+.auth-sub{margin:2px 0 18px}
+.pilih-peran{gap:16px;border:1.5px solid var(--line);box-shadow:none;padding:18px;margin:0 0 14px;
+  border-radius:16px;transition:border-color .18s,box-shadow .18s,transform .18s}
+.pilih-peran:hover{border-color:var(--orange);box-shadow:0 10px 26px rgba(255,116,29,.18);transform:translateY(-1px)}
+.peran-ikon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;flex:none}
+.peran-ikon.pelanggan{background:#fff1e6}
+.peran-ikon.vendor{background:#e8f0fe}
+.peran-teks{flex:1}
+.peran-teks strong{display:block;font-size:17px}
+.peran-teks small{color:var(--muted);font-weight:500;font-size:13px}
+.peran-panah{color:var(--orange-dark);font-size:20px;font-weight:800}
+.auth-aman{text-align:center;color:var(--muted);font-size:13px;margin:18px 0 2px}
+.auth-kembali{width:38px;height:38px;border:1.5px solid var(--line);border-radius:12px;
+  display:grid;place-items:center;font-size:19px;margin-bottom:14px;padding:0}
+.sosial-login .btn-google{border:1.5px solid #dfe4ea;border-radius:14px;padding:14px;
+  font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(23,43,75,.07)}
+.sosial-login .btn-google:hover{border-color:#c3ccd8;box-shadow:0 8px 20px rgba(23,43,75,.12)}
+.sosial-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sosial-duo button{border-radius:14px;padding:12px;font-size:15px;font-weight:600}
+.fb-f{color:#1877f2;font-size:19px}
+.auth-box label{font-weight:700;color:var(--navy);font-size:13.5px}
+.auth-box input,.auth-box select{border:1.5px solid #dfe4ea;border-radius:12px;padding:13px 14px;
+  font-size:15.5px;background:#fbfcfe;transition:border-color .15s,box-shadow .15s}
+.auth-box input:focus,.auth-box select:focus{outline:none;border-color:var(--orange);
+  box-shadow:0 0 0 4px rgba(255,116,29,.16);background:#fff}
+.auth-submit{padding:15px;border-radius:14px;font-size:16.5px;font-weight:800;
+  background:linear-gradient(120deg,#ff741d,#f45d0c);box-shadow:0 10px 24px rgba(244,93,12,.30)}
+.auth-submit:hover{filter:brightness(1.05)}
+.auth-submit:disabled{opacity:.65}
+@media(max-width:760px){.auth-box{padding:0 22px 26px}.auth-kepala{margin:0 -22px 20px;padding:18px 22px}}

@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="styles.css?v=1797014648">
+<link rel="stylesheet" href="styles.css?v=1797014651">
 </head>
 <body>
 <div class="topbar">
@@ -752,27 +752,46 @@ document.getElementById("tab-tambah-aksesori").onclick = () => {
 </div>
 
 <div id="modal-auth" class="modal" hidden>
-  <div class="modal-box">
+  <div class="modal-box auth-box">
     <button class="modal-close" id="auth-close" aria-label="Tutup">&times;</button>
+    <div class="auth-kepala">
+      <span class="auth-logo">📷</span>
+      <div><strong>KeepCam</strong><small>Sewa kamera jadi lebih mudah</small></div>
+    </div>
     <div id="auth-pilih">
-      <h2>Masuk ke KeepCam</h2>
-      <p class="muted">Saya ingin masuk sebagai</p>
-      <button class="pilih-peran" type="button" data-pilih-peran="pelanggan"><span>📷</span> Pelanggan Kamera</button>
-      <button class="pilih-peran" type="button" data-pilih-peran="vendor"><span>🏪</span> Vendor Kamera</button>
+      <h2>Selamat datang 👋</h2>
+      <p class="muted auth-sub">Masuk sebagai siapa hari ini?</p>
+      <button class="pilih-peran" type="button" data-pilih-peran="pelanggan">
+        <span class="peran-ikon pelanggan">📷</span>
+        <span class="peran-teks"><strong>Pelanggan Kamera</strong><small>Cari &amp; sewa kamera untuk kebutuhanmu</small></span>
+        <span class="peran-panah">→</span>
+      </button>
+      <button class="pilih-peran" type="button" data-pilih-peran="vendor">
+        <span class="peran-ikon vendor">🏪</span>
+        <span class="peran-teks"><strong>Vendor Kamera</strong><small>Kelola toko, produk, stok &amp; booking masuk</small></span>
+        <span class="peran-panah">→</span>
+      </button>
+      <p class="auth-aman">🔒 Akunmu tersimpan aman &amp; bisa dipakai di semua perangkat</p>
     </div>
     <div id="auth-form-wrap" hidden>
     <button class="auth-kembali" id="auth-kembali" type="button" aria-label="Kembali">←</button>
     <h2 id="auth-judul">Masuk</h2>
+    <p class="muted auth-sub" id="auth-sub">Lanjutkan dengan Google atau email kamu</p>
     <div class="sosial-login">
-      <button type="button" data-sosial="Google"><strong>G</strong> Sign in with Google</button>
-      <button type="button" data-sosial="Facebook"><strong>f</strong> Sign in with Facebook</button>
-      <button type="button" class="apple" data-sosial="Apple"> Sign in with Apple</button>
-      <p class="atau"><span>atau</span></p>
+      <button type="button" class="btn-google" data-sosial="Google">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Lanjut dengan Google
+      </button>
+      <div class="sosial-duo">
+        <button type="button" data-sosial="Facebook"><strong class="fb-f">f</strong> Facebook</button>
+        <button type="button" class="apple" data-sosial="Apple"> Apple</button>
+      </div>
+      <p class="atau"><span>atau pakai email</span></p>
     </div>
     <p class="muted" id="auth-pesan"></p>
     <form id="form-auth">
-      <label id="field-nama" hidden>Nama
-        <input id="auth-nama" type="text" autocomplete="name">
+      <label id="field-nama" hidden>Nama lengkap
+        <input id="auth-nama" type="text" autocomplete="name" placeholder="Nama kamu">
       </label>
       <label id="field-peran" hidden>Daftar sebagai
         <select id="auth-peran">
@@ -780,17 +799,17 @@ document.getElementById("tab-tambah-aksesori").onclick = () => {
           <option value="vendor">Vendor</option>
         </select>
       </label>
-      <label id="field-toko" hidden>Nama toko (vendor)
-        <input id="auth-toko" type="text">
+      <label id="field-toko" hidden>Nama toko
+        <input id="auth-toko" type="text" placeholder="Contoh: Toko Kamera Jogja">
       </label>
       <label>Email
-        <input id="auth-email" type="email" required autocomplete="email">
+        <input id="auth-email" type="email" required autocomplete="email" placeholder="nama@email.com">
       </label>
       <label>Kata sandi
-        <input id="auth-sandi" type="password" required autocomplete="current-password">
+        <input id="auth-sandi" type="password" required autocomplete="current-password" placeholder="Minimal 6 karakter">
       </label>
       <p class="error" id="auth-error"></p>
-      <button class="primary-btn btn-block" type="submit" id="auth-submit">Masuk</button>
+      <button class="primary-btn btn-block auth-submit" type="submit" id="auth-submit">Masuk</button>
     </form>
     <button class="btn btn-outline btn-block" type="button" id="auth-demo-vendor" hidden style="margin-top:12px">🏪 Coba Akun Vendor Demo</button>
     <p class="muted" id="auth-switch"></p>
@@ -798,12 +817,11 @@ document.getElementById("tab-tambah-aksesori").onclick = () => {
     </div>
   </div>
 </div>
-
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797014650"></script>
+<script src="app.js?v=1797014651"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-sync.js?v=2"></script>
+<script src="firebase-sync.js?v=3"></script>
 </body>
 </html>
