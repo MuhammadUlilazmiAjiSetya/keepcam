@@ -570,3 +570,26 @@ body.mode-vendor .topbar{display:none!important}
 .stok-habis{color:#dc2626;font-weight:800;font-size:13px}
 
 body.mode-vendor .mobile-nav a{padding:13px 4px}
+
+/* Halaman Produk Saya */
+#page-produk{background:#f4f7fb;padding-top:22px}
+.produk-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.produk-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1020px){.produk-grid{grid-template-columns:repeat(3,1fr)}}
+.produk-kartu{background:#fff;border:1.5px solid #dbe4f0;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(15,39,72,.07)}
+.produk-foto{position:relative;height:170px;background:#e8eef6;display:flex;align-items:center;justify-content:center;font-size:44px}
+.produk-foto img{width:100%;height:100%;object-fit:cover}
+.produk-status{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.94);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+.produk-status.aktif{color:#15803d}
+.produk-status.habis{color:#dc2626}
+.produk-isi{padding:14px 16px 16px}
+.produk-jenis{font-size:12px;font-weight:800;color:#ea580c;text-transform:uppercase;letter-spacing:.05em}
+.produk-isi h3{margin:4px 0;font-size:17px;color:#0f2748}
+.produk-isi p{margin:2px 0;font-size:14px}
+.produk-harga{font-size:19px!important;font-weight:800;color:#0f2748}
+.produk-harga small{font-size:13px;color:#64748b;font-weight:600}
+.produk-isi .btn-row{margin-top:12px}
+.produk-isi .btn{padding:8px 12px;font-size:13.5px}
+.produk-ringkas{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.produk-ringkas h3{margin:0 0 2px}
+.produk-ringkas p{margin:0}

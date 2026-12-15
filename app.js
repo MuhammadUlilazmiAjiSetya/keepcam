@@ -386,6 +386,146 @@ function bacaGambarProduk(input) {
   });
 }
 
+
+function kartuProdukVendor(p, jenis) {
+  const stok = stokProduk(p);
+  const aksi = jenis === "bawaan" ? "" : `
+      <div class="btn-row">
+        <button class="btn btn-outline" data-ubah-harga${jenis === "aksesori" ? "-aksesori" : ""}="${p.id}">Ubah Harga</button>
+        <button class="btn btn-outline" data-ubah-status${jenis === "aksesori" ? "-aksesori" : ""}="${p.id}">${p.tersedia ? "Nonaktifkan" : "Aktifkan"}</button>
+        <button class="btn btn-outline" data-hapus${jenis === "aksesori" ? "-aksesori" : ""}="${p.id}">Hapus</button>
+      </div>`;
+  return `
+    <article class="produk-kartu">
+      <div class="produk-foto">
+        ${p.gambar ? `<img src="${p.gambar}" alt="${p.nama}" loading="lazy">` : "📷"}
+        <span class="produk-status ${stok > 0 && p.tersedia !== false ? "aktif" : "habis"}">${stok > 0 && p.tersedia !== false ? "● Aktif" : "● Habis"}</span>
+      </div>
+      <div class="produk-isi">
+        <span class="produk-jenis">${jenis === "aksesori" ? "🔭 " + p.kategori : "📷 Kamera"}</span>
+        <h3>${p.nama}</h3>
+        <p class="muted">${p.spek || "-"} · ${p.wilayah}</p>
+        <p class="produk-harga">${rupiah(p.harga)}<small>/hari</small></p>
+        <div class="stok-baris"><span class="stok-label">Stok</span>
+          <button class="stok-btn" type="button" data-stok-kurang="${jenis}:${p.id}">−</button>
+          <button class="stok-angka" type="button" data-stok-atur="${jenis}:${p.id}">${stok}</button>
+          <button class="stok-btn" type="button" data-stok-tambah="${jenis}:${p.id}">+</button>
+          ${stok === 0 ? '<span class="stok-habis">Habis</span>' : ""}
+        </div>
+        ${aksi}
+      </div>
+    </article>`;
+}
+function bukaProdukSaya() {
+  const u = akun();
+  if (!u || u.peran !== "vendor") { bukaAuth("masuk", "", "vendor"); return; }
+  const kameraToko = KAMERA_BAWAAN.filter((k) => k.vendor === u.toko);
+  const kameraSaya = kameraVendor.filter((k) => k.pemilik === sesi);
+  const aksesoriSaya = aksesoriVendor.filter((a) => a.pemilik === sesi);
+  const totalStok = [...kameraToko, ...kameraSaya, ...aksesoriSaya].reduce((s, p) => s + stokProduk(p), 0);
+  $("#produk-isi").innerHTML = `
+    <div class="vendor-hero">
+      <span class="eyebrow-vendor">Produk Saya</span>
+      <h2 class="toko-nama">${u.toko}</h2>
+      <p>${kameraToko.length + kameraSaya.length} kamera · ${aksesoriSaya.length} lensa &amp; aksesori · total stok ${totalStok} unit</p>
+      <div class="vendor-aksi">
+        <button class="btn" type="button" id="produk-tambah">+ Tambah Produk</button>
+        <button class="btn btn-outline" type="button" id="produk-ke-dasbor">← Dasbor Bisnis</button>
+      </div>
+    </div>
+    ${(kameraToko.length || kameraSaya.length || aksesoriSaya.length)
+      ? `<div class="produk-grid">
+          ${kameraToko.map((k) => kartuProdukVendor(k, "bawaan")).join("")}
+          ${kameraSaya.map((k) => kartuProdukVendor(k, "kamera")).join("")}
+          ${aksesoriSaya.map((a) => kartuProdukVendor(a, "aksesori")).join("")}
+        </div>`
+      : `<div class="card"><h3>Belum ada produk</h3><p class="muted">Tambahkan kamera atau lensa pertamamu, lengkap dengan foto dan stok unit.</p></div>`}`;
+  tampilHalaman("produk");
+  const pt = $("#produk-tambah"); if (pt) pt.onclick = () => { $("#modal-tambah-produk").hidden = false; };
+  const pd = $("#produk-ke-dasbor"); if (pd) pd.onclick = () => bukaDasbor();
+  ikatAksiProduk();
+}
+function ikatAksiProduk() {
+  document.querySelectorAll("[data-ubah-harga]").forEach((b) => (b.onclick = () => {
+    const k = kameraVendor.find((x) => x.id === b.dataset.ubahHarga);
+    const harga = Number(prompt("Harga baru per hari (Rp):", k.harga));
+    if (harga > 0) { k.harga = harga; simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); bukaProdukSaya(); }
+  }));
+  document.querySelectorAll("[data-ubah-status]").forEach((b) => (b.onclick = () => {
+    const k = kameraVendor.find((x) => x.id === b.dataset.ubahStatus);
+    k.tersedia = !k.tersedia; simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); bukaProdukSaya();
+  }));
+  document.querySelectorAll("[data-hapus]").forEach((b) => (b.onclick = () => {
+    kameraVendor = kameraVendor.filter((x) => x.id !== b.dataset.hapus);
+    simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); bukaProdukSaya();
+  }));
+  document.querySelectorAll("[data-ubah-harga-aksesori]").forEach((b) => (b.onclick = () => {
+    const a = aksesoriVendor.find((x) => x.id === b.dataset.ubahHargaAksesori);
+    const harga = Number(prompt("Harga baru per hari (Rp):", a.harga));
+    if (harga > 0) { a.harga = harga; simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaProdukSaya(); }
+  }));
+  document.querySelectorAll("[data-ubah-status-aksesori]").forEach((b) => (b.onclick = () => {
+    const a = aksesoriVendor.find((x) => x.id === b.dataset.ubahStatusAksesori);
+    a.tersedia = !a.tersedia; simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaProdukSaya();
+  }));
+  document.querySelectorAll("[data-hapus-aksesori]").forEach((b) => (b.onclick = () => {
+    aksesoriVendor = aksesoriVendor.filter((x) => x.id !== b.dataset.hapusAksesori);
+    simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaProdukSaya();
+  }));
+  const ubahStok = (kunci, delta, nilaiBaru) => {
+    const [jenis, id] = kunci.split(":");
+    const daftar = jenis === "kamera" ? kameraVendor : jenis === "aksesori" ? aksesoriVendor : null;
+    if (daftar) {
+      const p = daftar.find((x) => x.id === id); if (!p) return;
+      p.stok = Math.max(0, nilaiBaru ?? ((p.stok ?? 1) + delta));
+      p.tersedia = p.stok > 0;
+      simpan(jenis === "kamera" ? "keepcam_kamera_vendor" : "keepcam_aksesori_vendor", daftar);
+    } else {
+      stokBawaan[id] = Math.max(0, nilaiBaru ?? ((stokBawaan[id] ?? 1) + delta));
+      simpan("keepcam_stok_bawaan", stokBawaan);
+    }
+    renderKatalog(); bukaProdukSaya();
+    toast("Stok diperbarui.");
+  };
+  document.querySelectorAll("[data-stok-tambah]").forEach((b) => b.onclick = () => ubahStok(b.dataset.stokTambah, 1));
+  document.querySelectorAll("[data-stok-kurang]").forEach((b) => b.onclick = () => ubahStok(b.dataset.stokKurang, -1));
+  document.querySelectorAll("[data-stok-atur]").forEach((b) => b.onclick = () => {
+    const nilai = prompt("Stok unit sekarang berapa?", b.textContent.trim());
+    if (nilai !== null && Number(nilai) >= 0) ubahStok(b.dataset.stokAtur, 0, Number(nilai));
+  });
+  [["#km-gambar", "#km-pratinjau"], ["#ak-gambar", "#ak-pratinjau"]].forEach(([inp, prev]) => {
+    const el = $(inp); if (el) el.onchange = async () => {
+      const data = await bacaGambarProduk(el);
+      const img = $(prev);
+      if (img && data) { img.src = data; img.hidden = false; }
+    };
+  });
+  $("#form-aksesori").onsubmit = async (e) => {
+    e.preventDefault();
+    aksesoriVendor.push({
+      id: "a" + Date.now(), pemilik: sesi, nama: $("#ak-nama").value.trim(),
+      kategori: $("#ak-kategori").value, harga: Number($("#ak-harga").value), stok: Math.max(0, Number($("#ak-stok").value) || 0),
+      vendor: akun().toko, wilayah: $("#ak-wilayah").value, alamat: akun().toko,
+      spek: $("#ak-spek").value.trim() || "-", tersedia: Number($("#ak-stok").value) > 0,
+      gambar: (await bacaGambarProduk($("#ak-gambar"))) || "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900",
+    });
+    simpan("keepcam_aksesori_vendor", aksesoriVendor);
+    $("#modal-tambah-produk").hidden = true; bukaProdukSaya(); toast("Lensa/aksesori ditambahkan, langsung tampil di halaman Lensa & Aksesori.");
+  };
+  $("#form-kamera").onsubmit = async (e) => {
+    e.preventDefault();
+    kameraVendor.push({
+      id: "v" + Date.now(), pemilik: sesi, nama: $("#km-nama").value.trim(),
+      harga: Number($("#km-harga").value), stok: Math.max(0, Number($("#km-stok").value) || 0), vendor: akun().toko,
+      wilayah: $("#km-wilayah").value, alamat: akun().toko,
+      spek: $("#km-spek").value.trim() || "-", tersedia: Number($("#km-stok").value) > 0,
+      gambar: (await bacaGambarProduk($("#km-gambar"))) || "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg?auto=compress&cs=tinysrgb&w=900",
+    });
+    simpan("keepcam_kamera_vendor", kameraVendor);
+    renderKatalog(); $("#modal-tambah-produk").hidden = true; bukaProdukSaya(); toast("Kamera ditambahkan ke katalog.");
+  };
+}
+
 // ---------- Dasbor vendor ----------
 function bukaDasbor() {
   const u = akun();
@@ -439,40 +579,11 @@ function bukaDasbor() {
         <span class="badge">${b.status}</span>
         ${aksiBooking(b)}
       </article>`).join("") : "<p>Belum ada booking masuk. Tambah produk dan promosikan tokomu agar pelanggan menemukanmu.</p>"}
-    <h2 id="vendor-produk">Produk saya</h2>
-    ${kameraToko.map((k) => `
-      <article class="card" style="margin-bottom:14px"><h3>${k.nama}</h3>
-      <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span> · ${k.wilayah} · ${k.alamat}</p>
-      <span class="badge">${stokProduk(k) > 0 ? "Tampil di katalog" : "Stok habis"}</span><div class="stok-baris"><span class="stok-label">Stok</span>
-        <button class="stok-btn" type="button" data-stok-kurang="bawaan:${k.id}">−</button>
-        <button class="stok-angka" type="button" data-stok-atur="bawaan:${k.id}">${stokProduk(k)}</button>
-        <button class="stok-btn" type="button" data-stok-tambah="bawaan:${k.id}">+</button>
-        ${stokProduk(k) === 0 ? '<span class="stok-habis">Habis</span>' : ''}</div></article>`).join("")}
-    ${kameraSaya.map((k) => `
-      <article class="card" style="margin-bottom:14px"><h3>${k.nama}</h3>
-      <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span> · ${k.wilayah} · ${k.tersedia ? "Tersedia" : "Tidak tersedia"}</p>
-      <div class="btn-row">
-        <button class="btn btn-outline" data-ubah-harga="${k.id}">Ubah Harga</button>
-        <button class="btn btn-outline" data-ubah-status="${k.id}">${k.tersedia ? "Tandai Tidak Tersedia" : "Tandai Tersedia"}</button>
-        <button class="btn btn-outline" data-hapus="${k.id}">Hapus</button>
-      </div><div class="stok-baris"><span class="stok-label">Stok</span>
-        <button class="stok-btn" type="button" data-stok-kurang="kamera:${k.id}">−</button>
-        <button class="stok-angka" type="button" data-stok-atur="kamera:${k.id}">${stokProduk(k)}</button>
-        <button class="stok-btn" type="button" data-stok-tambah="kamera:${k.id}">+</button>
-        ${stokProduk(k) === 0 ? '<span class="stok-habis">Habis</span>' : ''}</div></article>`).join("")}
-    ${aksesoriSaya.map((a) => `
-      <article class="card" style="margin-bottom:14px"><h3>${a.nama}</h3>
-      <p class="harga">${rupiah(a.harga)}<span class="muted">/hari</span> · ${a.kategori} · ${a.wilayah} · ${a.tersedia ? "Tersedia" : "Tidak tersedia"}</p>
-      <div class="btn-row">
-        <button class="btn btn-outline" data-ubah-harga-aksesori="${a.id}">Ubah Harga</button>
-        <button class="btn btn-outline" data-ubah-status-aksesori="${a.id}">${a.tersedia ? "Tandai Tidak Tersedia" : "Tandai Tersedia"}</button>
-        <button class="btn btn-outline" data-hapus-aksesori="${a.id}">Hapus</button>
-      </div><div class="stok-baris"><span class="stok-label">Stok</span>
-        <button class="stok-btn" type="button" data-stok-kurang="aksesori:${a.id}">−</button>
-        <button class="stok-angka" type="button" data-stok-atur="aksesori:${a.id}">${stokProduk(a)}</button>
-        <button class="stok-btn" type="button" data-stok-tambah="aksesori:${a.id}">+</button>
-        ${stokProduk(a) === 0 ? '<span class="stok-habis">Habis</span>' : ''}</div></article>`).join("")}
-    ${(!kameraToko.length && !kameraSaya.length && !aksesoriSaya.length) ? "<p>Belum ada produk. Tambahkan kamera pertamamu di bawah.</p>" : ""}
+    <div class="card produk-ringkas">
+      <div><h3>📷 Produk Saya</h3>
+      <p class="muted">${kameraToko.length + kameraSaya.length} kamera · ${aksesoriSaya.length} lensa &amp; aksesori · ${produkAktif} aktif di katalog</p></div>
+      <button class="btn" type="button" id="ke-produk-saya">Kelola Produk →</button>
+    </div>
     <h2 id="vendor-pertumbuhan">Pertumbuhan bisnis</h2>
     <div class="tumbuh-grid">
       <article class="tumbuh-kartu"><span>⚡</span><h3>Ikut Promo Ngebut</h3>
@@ -534,84 +645,9 @@ function bukaDasbor() {
     window.__pratinjauToko = true; tampilHalaman("beranda");
     toast("Pratinjau tampilan pelanggan. Pencet Dasbor Bisnis untuk kembali.");
   };
-  document.querySelectorAll("[data-ubah-harga]").forEach((b) => (b.onclick = () => {
-    const k = kameraVendor.find((x) => x.id === b.dataset.ubahHarga);
-    const harga = Number(prompt("Harga baru per hari (Rp):", k.harga));
-    if (harga > 0) { k.harga = harga; simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); bukaDasbor(); }
-  }));
-  document.querySelectorAll("[data-ubah-status]").forEach((b) => (b.onclick = () => {
-    const k = kameraVendor.find((x) => x.id === b.dataset.ubahStatus);
-    k.tersedia = !k.tersedia; simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); bukaDasbor();
-  }));
-  document.querySelectorAll("[data-hapus]").forEach((b) => (b.onclick = () => {
-    kameraVendor = kameraVendor.filter((x) => x.id !== b.dataset.hapus);
-    simpan("keepcam_kamera_vendor", kameraVendor); renderKatalog(); bukaDasbor();
-  }));
-  document.querySelectorAll("[data-ubah-harga-aksesori]").forEach((b) => (b.onclick = () => {
-    const a = aksesoriVendor.find((x) => x.id === b.dataset.ubahHargaAksesori);
-    const harga = Number(prompt("Harga baru per hari (Rp):", a.harga));
-    if (harga > 0) { a.harga = harga; simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaDasbor(); }
-  }));
-  document.querySelectorAll("[data-ubah-status-aksesori]").forEach((b) => (b.onclick = () => {
-    const a = aksesoriVendor.find((x) => x.id === b.dataset.ubahStatusAksesori);
-    a.tersedia = !a.tersedia; simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaDasbor();
-  }));
-  document.querySelectorAll("[data-hapus-aksesori]").forEach((b) => (b.onclick = () => {
-    aksesoriVendor = aksesoriVendor.filter((x) => x.id !== b.dataset.hapusAksesori);
-    simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaDasbor();
-  }));
-  const ubahStok = (kunci, delta, nilaiBaru) => {
-    const [jenis, id] = kunci.split(":");
-    const daftar = jenis === "kamera" ? kameraVendor : jenis === "aksesori" ? aksesoriVendor : null;
-    if (daftar) {
-      const p = daftar.find((x) => x.id === id); if (!p) return;
-      p.stok = Math.max(0, nilaiBaru ?? ((p.stok ?? 1) + delta));
-      p.tersedia = p.stok > 0;
-      simpan(jenis === "kamera" ? "keepcam_kamera_vendor" : "keepcam_aksesori_vendor", daftar);
-    } else {
-      stokBawaan[id] = Math.max(0, nilaiBaru ?? ((stokBawaan[id] ?? 1) + delta));
-      simpan("keepcam_stok_bawaan", stokBawaan);
-    }
-    renderKatalog(); bukaDasbor();
-    toast("Stok diperbarui.");
-  };
-  document.querySelectorAll("[data-stok-tambah]").forEach((b) => b.onclick = () => ubahStok(b.dataset.stokTambah, 1));
-  document.querySelectorAll("[data-stok-kurang]").forEach((b) => b.onclick = () => ubahStok(b.dataset.stokKurang, -1));
-  document.querySelectorAll("[data-stok-atur]").forEach((b) => b.onclick = () => {
-    const nilai = prompt("Stok unit sekarang berapa?", b.textContent.trim());
-    if (nilai !== null && Number(nilai) >= 0) ubahStok(b.dataset.stokAtur, 0, Number(nilai));
-  });
-  [["#km-gambar", "#km-pratinjau"], ["#ak-gambar", "#ak-pratinjau"]].forEach(([inp, prev]) => {
-    const el = $(inp); if (el) el.onchange = async () => {
-      const data = await bacaGambarProduk(el);
-      const img = $(prev);
-      if (img && data) { img.src = data; img.hidden = false; }
-    };
-  });
-  $("#form-aksesori").onsubmit = async (e) => {
-    e.preventDefault();
-    aksesoriVendor.push({
-      id: "a" + Date.now(), pemilik: sesi, nama: $("#ak-nama").value.trim(),
-      kategori: $("#ak-kategori").value, harga: Number($("#ak-harga").value), stok: Math.max(0, Number($("#ak-stok").value) || 0),
-      vendor: u.toko, wilayah: $("#ak-wilayah").value, alamat: u.toko,
-      spek: $("#ak-spek").value.trim() || "-", tersedia: Number($("#ak-stok").value) > 0,
-      gambar: (await bacaGambarProduk($("#ak-gambar"))) || "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900",
-    });
-    simpan("keepcam_aksesori_vendor", aksesoriVendor);
-    $("#modal-tambah-produk").hidden = true; bukaDasbor(); toast("Lensa/aksesori ditambahkan, langsung tampil di halaman Lensa & Aksesori.");
-  };
-  $("#form-kamera").onsubmit = async (e) => {
-    e.preventDefault();
-    kameraVendor.push({
-      id: "v" + Date.now(), pemilik: sesi, nama: $("#km-nama").value.trim(),
-      harga: Number($("#km-harga").value), stok: Math.max(0, Number($("#km-stok").value) || 0), vendor: u.toko,
-      wilayah: $("#km-wilayah").value, alamat: u.toko,
-      spek: $("#km-spek").value.trim() || "-", tersedia: Number($("#km-stok").value) > 0,
-      gambar: (await bacaGambarProduk($("#km-gambar"))) || "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg?auto=compress&cs=tinysrgb&w=900",
-    });
-    simpan("keepcam_kamera_vendor", kameraVendor);
-    renderKatalog(); $("#modal-tambah-produk").hidden = true; bukaDasbor(); toast("Kamera ditambahkan ke katalog.");
-  };
+  ikatAksiProduk();
+  const kps = $("#ke-produk-saya"); if (kps) kps.onclick = () => bukaProdukSaya();
+
 }
 
 // ---------- Lensa & Aksesori (PeralatanPendukung) ----------
@@ -955,6 +991,7 @@ document.querySelectorAll("[data-pakai-voucher]").forEach((b) => (b.onclick = ()
 document.querySelectorAll("[data-vendor-nav]").forEach((a) => a.onclick = (e) => {
   e.preventDefault();
   window.__pratinjauToko = false;
+  if (a.dataset.vendorNav === "vendor-produk") { bukaProdukSaya(); return; }
   bukaDasbor();
   const target = a.dataset.vendorNav;
   if (target !== "dasbor") setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth" }), 60);
