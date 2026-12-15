@@ -635,3 +635,6 @@ body.mode-vendor .mobile-nav a{padding:13px 4px}
 .auth-submit:hover{filter:brightness(1.05)}
 .auth-submit:disabled{opacity:.65}
 @media(max-width:760px){.auth-box{padding:0 22px 26px}.auth-kepala{margin:0 -22px 20px;padding:18px 22px}}
+
+/* Promosikan Iklan: topbar hilang setelah login pelanggan; di menu hanya vendor */
+body.mode-login .topbar #nav-promosi{display:none!important}

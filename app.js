@@ -63,6 +63,7 @@ function renderAuthArea() {
   const u = akun();
   const vendor = u?.peran === "vendor";
   document.body.classList.toggle("mode-vendor", !!vendor);
+  document.body.classList.toggle("mode-login", !!u);
   document.querySelectorAll(".nav-vendor").forEach((a) => (a.hidden = !vendor));
   const chat = $("#nav-chat"); if (chat) chat.textContent = vendor ? "Chat Pelanggan" : "Chat";
   const navLogin = $("#nav-setelah-login");
