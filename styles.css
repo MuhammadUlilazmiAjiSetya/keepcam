@@ -544,3 +544,19 @@ body.mode-vendor .profil-menu [data-profil="voucher"]{display:none}
 .vendor-hero .toko-nama{color:#ffffff!important;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 
 body.mode-vendor .topbar{display:none!important}
+
+/* Dasbor ringkas: kartu kecil, minim scroll */
+#page-dasbor .card{padding:14px 16px;margin-bottom:10px!important}
+#page-dasbor .card h3{font-size:16px;margin:0 0 4px}
+#page-dasbor .card p{margin:2px 0;font-size:14px;line-height:1.45}
+#page-dasbor .btn-row{margin-top:10px;gap:8px}
+#page-dasbor .btn{padding:9px 14px;font-size:14px}
+#page-dasbor h2{margin:18px 0 10px}
+#page-dasbor form.card label{margin-bottom:10px;font-size:14px}
+#page-dasbor form.card input,#page-dasbor form.card select{padding:10px 12px}
+.tumbuh-grid{gap:10px}
+.tumbuh-kartu{padding:14px}
+.tumbuh-kartu h3{font-size:16px;margin:4px 0}
+.tumbuh-kartu p{font-size:14px;margin-bottom:10px}
+.vendor-hero{padding:18px;margin-bottom:12px}
+.stat-grid{margin:12px 0 16px}
