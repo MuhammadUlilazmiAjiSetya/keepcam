@@ -272,6 +272,7 @@ function bukaDetail(id) {
       <p class="muted">Lokasi vendor dapat dilihat di Google Maps. Jika peta gagal dimuat, alamat di atas tetap berlaku. Serah terima di toko vendor, tanpa upload KTP.</p>
       <div class="btn-row">
         <button class="btn" id="detail-booking">Booking</button>
+        <button class="btn btn-outline" id="detail-chat">💬 Chat Vendor</button>
         <button class="btn btn-outline" id="detail-aksesori">🔭 Lensa &amp; Aksesori</button>
         <a class="btn btn-outline" target="_blank" rel="noopener"
            href="https://www.google.com/maps/search/${encodeURIComponent(k.vendor + " " + k.alamat)}">Lihat di Peta</a>
@@ -286,6 +287,7 @@ function bukaDetail(id) {
   $("#detail-kembali").onclick = () => tampilHalaman("beranda");
   $("#detail-booking").onclick = () => mintaBooking(id);
   $("#detail-aksesori").onclick = () => bukaAksesori();
+  $("#detail-chat").onclick = () => window.mulaiChatVendor && mulaiChatVendor(k);
   document.querySelectorAll("[data-detail-lain]").forEach((b) => (b.onclick = () => bukaDetail(b.dataset.detailLain)));
 }
 

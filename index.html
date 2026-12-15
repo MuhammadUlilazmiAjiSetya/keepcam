@@ -26,7 +26,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="styles.css?v=1797014652">
+<link rel="stylesheet" href="styles.css?v=1797014655">
 </head>
 <body>
 <header class="site-header">
@@ -77,6 +77,7 @@
     <a href="#" class="pelanggan-saja" data-nav="bantuan">Pusat Bantuan</a>
     <a href="#" class="pelanggan-saja" data-nav="syarat">Syarat dan Ketentuan</a>
     <a href="#" id="nav-booking-saya-mobile" class="pelanggan-saja">Booking Saya</a>
+    <a href="#" data-chat-mobile>💬 Chat</a>
     <a href="#" class="nav-vendor" data-vendor-nav="dasbor" hidden>Dasbor Bisnis</a>
     <a href="#" class="nav-vendor" data-vendor-nav="vendor-booking" hidden>Booking Masuk</a>
     <a href="#" class="nav-vendor" data-vendor-nav="vendor-produk" hidden>Produk Saya</a>
@@ -619,6 +620,7 @@
 <!-- HALAMAN LAIN -->
 <section id="page-detail" class="page wrap section" hidden></section>
 <section id="page-booking" class="page wrap section" hidden></section>
+<section id="page-chat" class="page wrap section" hidden><div id="chat-isi"></div></section>
 <section id="page-booking-saya" class="page wrap section" hidden>
   <div class="section-heading"><div><h2>Booking Saya</h2><p>Riwayat dan status booking milik akunmu.</p></div></div>
   <div id="daftar-booking"></div>
@@ -817,10 +819,11 @@ document.getElementById("tab-tambah-aksesori").onclick = () => {
   </div>
 </div>
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797014654"></script>
+<script src="app.js?v=1797014655"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-sync.js?v=6"></script>
+<script src="chat.js?v=1"></script>
 </body>
 </html>
