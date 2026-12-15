@@ -562,3 +562,9 @@ body.mode-vendor .topbar{display:none!important}
 .stat-grid{margin:12px 0 16px}
 
 .pratinjau-produk{width:100%;height:150px;object-fit:cover;border-radius:12px;margin:-4px 0 12px;border:1.5px solid #dbe4f0}
+
+.stok-baris{display:flex;align-items:center;gap:10px;margin-top:10px}
+.stok-baris .stok-label{font-size:13px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.stok-btn{width:34px;height:34px;border-radius:10px;border:1.5px solid #f97316;background:#fff;color:#ea580c;font-size:18px;font-weight:800;cursor:pointer}
+.stok-angka{min-width:44px;text-align:center;font-size:17px;font-weight:800;color:#0f2748;background:#f4f7fb;border:1.5px solid #dbe4f0;border-radius:10px;padding:6px 8px;cursor:pointer}
+.stok-habis{color:#dc2626;font-weight:800;font-size:13px}

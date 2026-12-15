@@ -18,6 +18,8 @@ let sesi = baca("keepcam_sesi", null);            // email pengguna yang login
 let bookings = baca("keepcam_bookings", []);      // booking terikat akun
 let kameraVendor = baca("keepcam_kamera_vendor", []);
 let aksesoriVendor = baca("keepcam_aksesori_vendor", []);
+let stokBawaan = baca("keepcam_stok_bawaan", {});
+const stokProduk = (p) => p.stok ?? stokBawaan[p.id] ?? 1;
 let banding = new Set();
 let pendingBookingId = null; // kamera yang mau di-booking sebelum login
 let modeAuth = "masuk";
@@ -437,7 +439,11 @@ function bukaDasbor() {
     ${kameraToko.map((k) => `
       <article class="card" style="margin-bottom:14px"><h3>${k.nama}</h3>
       <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span> · ${k.wilayah} · ${k.alamat}</p>
-      <span class="badge">Tampil di katalog</span></article>`).join("")}
+      <span class="badge">${stokProduk(k) > 0 ? "Tampil di katalog" : "Stok habis"}</span><div class="stok-baris"><span class="stok-label">Stok</span>
+        <button class="stok-btn" type="button" data-stok-kurang="bawaan:${k.id}">−</button>
+        <button class="stok-angka" type="button" data-stok-atur="bawaan:${k.id}">${stokProduk(k)}</button>
+        <button class="stok-btn" type="button" data-stok-tambah="bawaan:${k.id}">+</button>
+        ${stokProduk(k) === 0 ? '<span class="stok-habis">Habis</span>' : ''}</div></article>`).join("")}
     ${kameraSaya.map((k) => `
       <article class="card" style="margin-bottom:14px"><h3>${k.nama}</h3>
       <p class="harga">${rupiah(k.harga)}<span class="muted">/hari</span> · ${k.wilayah} · ${k.tersedia ? "Tersedia" : "Tidak tersedia"}</p>
@@ -445,7 +451,11 @@ function bukaDasbor() {
         <button class="btn btn-outline" data-ubah-harga="${k.id}">Ubah Harga</button>
         <button class="btn btn-outline" data-ubah-status="${k.id}">${k.tersedia ? "Tandai Tidak Tersedia" : "Tandai Tersedia"}</button>
         <button class="btn btn-outline" data-hapus="${k.id}">Hapus</button>
-      </div></article>`).join("")}
+      </div><div class="stok-baris"><span class="stok-label">Stok</span>
+        <button class="stok-btn" type="button" data-stok-kurang="kamera:${k.id}">−</button>
+        <button class="stok-angka" type="button" data-stok-atur="kamera:${k.id}">${stokProduk(k)}</button>
+        <button class="stok-btn" type="button" data-stok-tambah="kamera:${k.id}">+</button>
+        ${stokProduk(k) === 0 ? '<span class="stok-habis">Habis</span>' : ''}</div></article>`).join("")}
     ${aksesoriSaya.map((a) => `
       <article class="card" style="margin-bottom:14px"><h3>${a.nama}</h3>
       <p class="harga">${rupiah(a.harga)}<span class="muted">/hari</span> · ${a.kategori} · ${a.wilayah} · ${a.tersedia ? "Tersedia" : "Tidak tersedia"}</p>
@@ -453,7 +463,11 @@ function bukaDasbor() {
         <button class="btn btn-outline" data-ubah-harga-aksesori="${a.id}">Ubah Harga</button>
         <button class="btn btn-outline" data-ubah-status-aksesori="${a.id}">${a.tersedia ? "Tandai Tidak Tersedia" : "Tandai Tersedia"}</button>
         <button class="btn btn-outline" data-hapus-aksesori="${a.id}">Hapus</button>
-      </div></article>`).join("")}
+      </div><div class="stok-baris"><span class="stok-label">Stok</span>
+        <button class="stok-btn" type="button" data-stok-kurang="aksesori:${a.id}">−</button>
+        <button class="stok-angka" type="button" data-stok-atur="aksesori:${a.id}">${stokProduk(a)}</button>
+        <button class="stok-btn" type="button" data-stok-tambah="aksesori:${a.id}">+</button>
+        ${stokProduk(a) === 0 ? '<span class="stok-habis">Habis</span>' : ''}</div></article>`).join("")}
     ${(!kameraToko.length && !kameraSaya.length && !aksesoriSaya.length) ? "<p>Belum ada produk. Tambahkan kamera pertamamu di bawah.</p>" : ""}
     <h2 id="vendor-pertumbuhan">Pertumbuhan bisnis</h2>
     <div class="tumbuh-grid">
@@ -523,6 +537,27 @@ function bukaDasbor() {
     aksesoriVendor = aksesoriVendor.filter((x) => x.id !== b.dataset.hapusAksesori);
     simpan("keepcam_aksesori_vendor", aksesoriVendor); bukaDasbor();
   }));
+  const ubahStok = (kunci, delta, nilaiBaru) => {
+    const [jenis, id] = kunci.split(":");
+    const daftar = jenis === "kamera" ? kameraVendor : jenis === "aksesori" ? aksesoriVendor : null;
+    if (daftar) {
+      const p = daftar.find((x) => x.id === id); if (!p) return;
+      p.stok = Math.max(0, nilaiBaru ?? ((p.stok ?? 1) + delta));
+      p.tersedia = p.stok > 0;
+      simpan(jenis === "kamera" ? "keepcam_kamera_vendor" : "keepcam_aksesori_vendor", daftar);
+    } else {
+      stokBawaan[id] = Math.max(0, nilaiBaru ?? ((stokBawaan[id] ?? 1) + delta));
+      simpan("keepcam_stok_bawaan", stokBawaan);
+    }
+    renderKatalog(); bukaDasbor();
+    toast("Stok diperbarui.");
+  };
+  document.querySelectorAll("[data-stok-tambah]").forEach((b) => b.onclick = () => ubahStok(b.dataset.stokTambah, 1));
+  document.querySelectorAll("[data-stok-kurang]").forEach((b) => b.onclick = () => ubahStok(b.dataset.stokKurang, -1));
+  document.querySelectorAll("[data-stok-atur]").forEach((b) => b.onclick = () => {
+    const nilai = prompt("Stok unit sekarang berapa?", b.textContent.trim());
+    if (nilai !== null && Number(nilai) >= 0) ubahStok(b.dataset.stokAtur, 0, Number(nilai));
+  });
   [["#km-gambar", "#km-pratinjau"], ["#ak-gambar", "#ak-pratinjau"]].forEach(([inp, prev]) => {
     const el = $(inp); if (el) el.onchange = async () => {
       const data = await bacaGambarProduk(el);
@@ -534,9 +569,9 @@ function bukaDasbor() {
     e.preventDefault();
     aksesoriVendor.push({
       id: "a" + Date.now(), pemilik: sesi, nama: $("#ak-nama").value.trim(),
-      kategori: $("#ak-kategori").value, harga: Number($("#ak-harga").value),
+      kategori: $("#ak-kategori").value, harga: Number($("#ak-harga").value), stok: Math.max(0, Number($("#ak-stok").value) || 0),
       vendor: u.toko, wilayah: $("#ak-wilayah").value, alamat: u.toko,
-      spek: $("#ak-spek").value.trim() || "-", tersedia: true,
+      spek: $("#ak-spek").value.trim() || "-", tersedia: Number($("#ak-stok").value) > 0,
       gambar: (await bacaGambarProduk($("#ak-gambar"))) || "https://images.pexels.com/photos/23325480/pexels-photo-23325480.jpeg?auto=compress&cs=tinysrgb&w=900",
     });
     simpan("keepcam_aksesori_vendor", aksesoriVendor);
@@ -546,9 +581,9 @@ function bukaDasbor() {
     e.preventDefault();
     kameraVendor.push({
       id: "v" + Date.now(), pemilik: sesi, nama: $("#km-nama").value.trim(),
-      harga: Number($("#km-harga").value), vendor: u.toko,
+      harga: Number($("#km-harga").value), stok: Math.max(0, Number($("#km-stok").value) || 0), vendor: u.toko,
       wilayah: $("#km-wilayah").value, alamat: u.toko,
-      spek: $("#km-spek").value.trim() || "-", tersedia: true,
+      spek: $("#km-spek").value.trim() || "-", tersedia: Number($("#km-stok").value) > 0,
       gambar: (await bacaGambarProduk($("#km-gambar"))) || "https://images.pexels.com/photos/2490943/pexels-photo-2490943.jpeg?auto=compress&cs=tinysrgb&w=900",
     });
     simpan("keepcam_kamera_vendor", kameraVendor);

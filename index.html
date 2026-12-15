@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="styles.css?v=1797014643">
+<link rel="stylesheet" href="styles.css?v=1797014644">
 </head>
 <body>
 <div class="topbar">
@@ -684,6 +684,7 @@
       <label>Foto kamera <input id="km-gambar" type="file" accept="image/*"></label><img id="km-pratinjau" class="pratinjau-produk" alt="Pratinjau foto kamera" hidden>
       <label>Nama kamera <input id="km-nama" required placeholder="mis. Sony A7 III"></label>
       <label>Harga per hari (Rp) <input id="km-harga" type="number" min="1" required></label>
+      <label>Stok unit <input id="km-stok" type="number" min="0" value="1" required></label>
       <label>Wilayah <select id="km-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
       <label>Spesifikasi <input id="km-spek" placeholder="mis. Full frame 24.2MP"></label>
       <button class="btn btn-block" type="submit">Tambah ke Katalog</button>
@@ -693,6 +694,7 @@
       <label>Nama barang <input id="ak-nama" required placeholder="mis. Lensa Sony 50mm f/1.8"></label>
       <label>Kategori <select id="ak-kategori"><option>Lensa</option><option>Baterai</option><option>Gimbal</option><option>Memori</option><option>Tripod</option></select></label>
       <label>Harga per hari (Rp) <input id="ak-harga" type="number" min="1" required></label>
+      <label>Stok unit <input id="ak-stok" type="number" min="0" value="1" required></label>
       <label>Wilayah <select id="ak-wilayah"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label>
       <label>Spesifikasi <input id="ak-spek" placeholder="mis. Mount Sony E, f/1.8"></label>
       <button class="btn btn-block" type="submit">Tambah ke Lensa &amp; Aksesori</button>
@@ -795,6 +797,6 @@ document.getElementById("tab-tambah-aksesori").onclick = () => {
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=1797014643"></script>
+<script src="app.js?v=1797014644"></script>
 </body>
 </html>
