@@ -1,45 +1,81 @@
-# KeepCam.com
+# KeepCam
 
-Website rental kamera multi-vendor di Yogyakarta (DIY) — prototipe proyek mahasiswa.
+Marketplace rental kamera multi-vendor di Yogyakarta — cari kamera, bandingkan,
+chat vendor, booking, dan bayar DP dalam satu tempat. Vendor mengelola toko,
+produk, stok, dan booking masuk dari dasbor bisnisnya sendiri.
 
-KeepCam.com membantu pelanggan menemukan vendor kamera terdekat, membandingkan harga dan spesifikasi, lalu booking dalam satu tempat. Vendor dapat mempromosikan kameranya melalui katalog dan dasbor vendor.
+**Live:** https://keepcam.vercel.app
+**Status:** beta/prototipe publik untuk portofolio dan pengujian, belum untuk
+transaksi uang beneran.
+
+## Alur utama
+
+```text
+Cari kamera → lihat rating & ulasan → chat vendor → booking → bayar DP
+→ vendor dapat notifikasi → konfirmasi DP → kamera diambil (stok -1)
+→ kamera kembali (stok +1) → pelanggan beri ulasan
+```
 
 ## Fitur
 
-- Beranda dengan pencarian dan filter kamera
-- Katalog multi-vendor, bandingkan hingga 3 unit
-- Detail kamera dengan lokasi vendor
-- Daftar/Login pelanggan dan vendor
-- **Belum daftar/login tidak bisa booking** — tamu boleh melihat Beranda, mencari, membandingkan, dan membuka Detail, tetapi klik Booking, Pakai Voucher, atau Booking Saya diarahkan dulu ke Daftar/Login, lalu setelah login kembali ke form booking kamera yang dipilih
-- Booking dengan DP manual 50% dan voucher `MULAISEWA` (potongan Rp35.000)
-- Booking Saya untuk melihat riwayat dan status booking
-- Dasbor vendor: ringkasan toko, booking masuk, konfirmasi DP, tambah/ubah/hapus kamera
-- Halaman Promo dan Tentang Kami
+### Pelanggan
 
-## Data contoh
+- Katalog kamera, lensa, dan aksesori dari banyak vendor, dengan pencarian,
+  filter wilayah, dan bandingkan hingga 3 unit.
+- Promo Ngebut, Rental Sekitar Kampus, dan peta titik rental
+  (Leaflet + OpenStreetMap) lengkap dengan Lokasi Saya.
+- Detail kamera berisi foto, harga, stok unit yang terlihat, alamat vendor,
+  rating, dan ulasan pelanggan.
+- Chat langsung dengan vendor secara real-time.
+- Booking dengan tanggal otomatis, voucher, dan pembayaran DP 50% tiga langkah
+  (Rincian Booking → Pilih Metode → detail pembayaran, QRIS bisa diunduh).
+- Booking Saya, notifikasi status booking, dan ulasan bintang setelah sewa selesai.
+- Tamu boleh melihat Beranda, mencari, membandingkan, dan membuka Detail,
+  tetapi **belum daftar/login tidak bisa booking**.
 
-| Kamera | Harga per hari |
-| --- | ---: |
-| Canon EOS R50 | Rp99.000 |
-| Sony A6400 | Rp120.000 |
-| Fujifilm X-T30 II | Rp110.000 |
-| Canon EOS M50 | Rp85.000 |
+### Vendor
 
-Wilayah tahap pertama: Kota Yogyakarta, Sleman, Bantul, Kulon Progo, dan Gunungkidul.
+- Pusat Bisnis Vendor yang terpisah jauh dari tampilan pelanggan:
+  Dasbor Bisnis, Booking Masuk, Produk Saya, Pertumbuhan, dan Chat Pelanggan.
+- Statistik ringkas, konfirmasi/tolak DP, tandai kamera diambil dan kembali.
+- Tambah produk dengan upload foto, atur harga dan stok unit.
+- Stok berkurang otomatis saat kamera diambil dan bertambah saat kembali;
+  stok 0 tampil sebagai Habis dan tidak bisa di-booking.
+- Notifikasi booking masuk dan chat pelanggan.
 
-## Cara menjalankan
+## Teknologi
 
-Buka `index.html` di browser, atau jalankan server lokal:
+- HTML, CSS, dan JavaScript mandiri tanpa framework.
+- Firebase Authentication (email/password dan Google) dan Cloud Firestore
+  region Jakarta untuk akun, produk, stok, booking, chat, dan ulasan yang
+  terhubung antarperangkat.
+- Leaflet + OpenStreetMap untuk peta, Vanta.js untuk efek hero beranda.
+- PWA: bisa dipasang sebagai pintasan di layar utama HP.
+- Deploy otomatis ke Vercel setiap push ke branch `main`.
+
+Catatan proyek, aturan tetap, dan status fitur lengkap ada di
+[`PROJECT.md`](PROJECT.md).
+
+## Menjalankan lokal
 
 ```bash
 python -m http.server 8000
 ```
 
-Lalu buka http://localhost:8000
+Lalu buka http://localhost:8000. Fitur online memakai konfigurasi Firebase
+yang sudah terpasang di repo; keamanan datanya dijaga Firestore Rules.
 
-## Catatan prototipe
+## Batasan prototipe
 
-- Ini prototipe proyek mahasiswa, bukan situs rental komersial yang sudah live.
-- Data akun, booking, dan kamera vendor tersimpan di `localStorage` browser.
-- Pembayaran DP bersifat simulasi transfer manual yang diverifikasi vendor.
-- Tidak ada upload KTP/KTM/paspor. Verifikasi identitas, pelunasan, serah terima, dan pengembalian dilakukan offline di toko vendor.
+- Pembayaran DP masih contoh: QRIS, virtual account, dan nomor e-wallet belum
+  terhubung payment gateway, jadi belum ada uang yang benar-benar berpindah.
+- Sebagian kamera dan vendor di katalog adalah data contoh.
+- Paket promosi vendor belum mempunyai pembayaran dan efek promosi beneran.
+- Login Facebook dan Apple belum terhubung.
+- Verifikasi identitas, pelunasan, serah terima, dan pengembalian dilakukan
+  offline di toko vendor.
+
+## Pemilik
+
+Muhammad Ulilazmi Aji Setya — proyek mahasiswa Sistem Informasi,
+Universitas Alma Ata Yogyakarta.
