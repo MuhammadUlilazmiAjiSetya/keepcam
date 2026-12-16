@@ -192,13 +192,12 @@ function renderKatalog() {
     <article class="listing-card ${filterKota !== "Semua" ? "city-match" : ""}">
       <div class="card-image">
         ${k.gambar ? `<img src="${k.gambar}" alt="${k.nama}" loading="lazy">` : ""}
-        <span class="badge">PROMO NGEBUT</span>
+        ${k.hargaCoret ? `<span class="badge">HEMAT ${rupiah(k.hargaCoret - k.harga)}</span>` : ""}
       </div>
       <div class="listing-body">
         <h3>${k.nama}</h3>
         <span class="location-line">📍 ${k.wilayah}${k.jarak ? " · " + k.jarak : ""} · ${k.vendor} · <strong>${labelStok(k)}</strong></span>
         <span class="rating-line" data-rating-produk="${k.id}">☆ Belum ada ulasan</span>
-        <div class="facilities"><span>Lensa kit</span><span>Baterai</span><span>Memori</span><span>Tripod</span></div>
         <div class="price-line">
           ${k.hargaCoret ? `<div class="old-price">${rupiah(k.hargaCoret)}</div>` : ""}
           <div class="new-price">${rupiah(k.harga)} <small>per hari</small></div>
