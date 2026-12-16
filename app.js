@@ -656,8 +656,17 @@ function bukaDasbor() {
   const tprod = $("#tumbuh-produk"); if (tprod) tprod.onclick = keTambah;
   const tpromo = $("#tumbuh-promo"); if (tpromo) tpromo.onclick = () => tampilHalaman("harga-vendor");
   const tandalan = $("#tumbuh-andalan"); if (tandalan) tandalan.onclick = () => tampilHalaman("harga-vendor");
-  const tbooking = $("#tumbuh-booking"); if (tbooking) tbooking.onclick = () =>
-    document.getElementById("vendor-booking")?.scrollIntoView({ behavior: "smooth" });
+  const tbooking = $("#tumbuh-booking"); if (tbooking) tbooking.onclick = () => {
+    const target = document.getElementById("vendor-booking");
+    if (!target) return;
+    const y = target.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top: y, behavior: "smooth" });
+    target.classList.remove("sorot-seksi"); void target.offsetWidth;
+    target.classList.add("sorot-seksi");
+    const perlu = bookings.filter((b) => (b.vendor === u.toko || b.vendorUid === u.uid) &&
+      ["Menunggu verifikasi DP", "DP dibayar di toko"].includes(b.status)).length;
+    toast(perlu ? `Ada ${perlu} booking yang perlu kamu respon.` : "Ini daftar booking masuk tokomu.");
+  };
   const pratinjau = $("#vendor-pratinjau"); if (pratinjau) pratinjau.onclick = () => {
     window.__pratinjauToko = true; tampilHalaman("beranda");
     toast("Pratinjau tampilan pelanggan. Pencet Dasbor Bisnis untuk kembali.");

@@ -716,3 +716,6 @@ body.mode-login .topbar #nav-promosi{display:none!important}
   padding:15px 17px;margin:0 0 12px}
 .ulasan-kepala{display:flex;justify-content:space-between;gap:12px;color:var(--navy)}
 .ulasan-item p{margin:7px 0 0;color:#45546a;line-height:1.55}
+
+.sorot-seksi{animation:sorot 1.6s ease}
+@keyframes sorot{0%,55%{background:#fff1e6;border-radius:14px;box-shadow:0 0 0 6px #fff1e6}100%{background:transparent;box-shadow:none}}
