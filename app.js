@@ -1463,9 +1463,9 @@ renderKatalog();
       }
       if (!map) {
         map = L.map("peta-kota", { scrollWheelZoom: true }).setView([-7.82, 110.36], 11);
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
           maxZoom: 19,
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
+          attribution: '&copy; OpenStreetMap'
         }).addTo(map);
       }
       markers.forEach((m) => m.remove());
