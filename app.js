@@ -1756,7 +1756,9 @@ function bukaDariHash() {
     else if (nama === "unggulan") bukaUnggulan();
     else if (nama === "harga-vendor") tampilHalaman("harga-vendor");
     else if (nama === "daftar-vendor-halaman") tampilHalaman("daftar-vendor");
-    else if (nama === "bandingkan") tampilHalaman("beranda");
+    else if (nama === "bandingkan") { tampilHalaman("beranda"); const ks = semuaKamera(); ks.slice(0,2).forEach(k=>banding.add(k.id)); renderBanding(); setTimeout(()=>document.querySelector("#bandingkan")?.scrollIntoView(),300); }
+    else if (nama === "buat-iklan") { tampilHalaman("daftar-vendor"); tampilTahapWizard(4); tampilTahapIklan(1); }
+    else if (nama === "download-app") { tampilHalaman("beranda"); const m=document.querySelector("#modal-install"); if(m) m.hidden=false; }
     else if (nama === "bayar-dp") { const b = bookings[0]; if (b) bukaPembayaran(b.id); else bukaBookingSaya(); }
     else if (nama === "chat" && window.bukaChat) bukaChat();
     else if (nama === "notifikasi" && window.bukaNotifikasi) bukaNotifikasi();
