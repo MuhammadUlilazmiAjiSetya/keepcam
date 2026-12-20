@@ -720,3 +720,7 @@ body.mode-login .topbar #nav-promosi{display:none!important}
 .sorot-seksi{animation:sorot 1.6s ease}
 @keyframes sorot{0%,55%{background:#fff1e6;border-radius:14px;box-shadow:0 0 0 6px #fff1e6}100%{background:transparent;box-shadow:none}}
 
+
+/* Sembunyikan scrollbar popup login */
+.auth-box,.modal-box{scrollbar-width:none;-ms-overflow-style:none}
+.auth-box::-webkit-scrollbar,.modal-box::-webkit-scrollbar{display:none;width:0;height:0}
