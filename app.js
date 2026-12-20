@@ -122,6 +122,10 @@ function bukaAuth(mode, pesan = "", peran = null) {
     ? `Sudah punya akun KeepCam? <a href="#" id="ke-masuk">Masuk</a>`
     : `Belum punya akun KeepCam? <a href="#" id="ke-daftar">Daftar Sekarang</a>`;
   $("#modal-auth").hidden = false;
+  if (!dariHash) {
+    const hashAuth = "#" + (mode === "daftar" ? "daftar" : "login") + (peran ? "-" + peran : "");
+    if (location.hash !== hashAuth) history.pushState(null, "", hashAuth);
+  }
   const keMasuk = $("#ke-masuk"); if (keMasuk) keMasuk.onclick = (e) => { e.preventDefault(); bukaAuth("masuk", pesan, peranTerpilih); };
   const keDaftar = $("#ke-daftar"); if (keDaftar) keDaftar.onclick = (e) => { e.preventDefault(); bukaAuth("daftar", pesan, peranTerpilih); };
 }
@@ -135,7 +139,7 @@ $("#lupa-sandi").onclick = (e) => { e.preventDefault(); tampilHalaman("bantuan")
 $("#auth-peran").onchange = () => {
   $("#field-toko").hidden = $("#auth-peran").value !== "vendor";
 };
-$("#auth-close").onclick = () => ($("#modal-auth").hidden = true);
+$("#auth-close").onclick = () => { $("#modal-auth").hidden = true; history.pushState(null, "", "#beranda"); };
 $("#auth-demo-vendor").onclick = () => {
   sesi = "vendor@keepcam.id";
   simpan("keepcam_sesi", sesi);
@@ -1734,6 +1738,13 @@ function bukaDariHash() {
     else if (nama === "dasbor" || nama === "dasbor-vendor") bukaDasbor();
     else if (nama === "produk") bukaProdukSaya();
     else if (nama === "booking-saya") bukaBookingSaya();
+    else if (nama === "login") bukaAuth("masuk");
+    else if (nama === "login-pelanggan") bukaAuth("masuk", "", "pelanggan");
+    else if (nama === "login-vendor") bukaAuth("masuk", "", "vendor");
+    else if (nama === "daftar") bukaAuth("daftar");
+    else if (nama === "daftar-pelanggan") bukaAuth("daftar", "", "pelanggan");
+    else if (nama === "daftar-vendor") bukaAuth("daftar", "", "vendor");
+    else if (nama === "bayar-dp") bukaBookingSaya();
     else if (nama === "chat" && window.bukaChat) bukaChat();
     else if (nama === "notifikasi" && window.bukaNotifikasi) bukaNotifikasi();
     else if (document.querySelector("#page-" + nama)) tampilHalaman(nama);
