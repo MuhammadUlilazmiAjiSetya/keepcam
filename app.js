@@ -1506,6 +1506,7 @@ renderKatalog();
     modal.hidden = true;
     document.body.style.overflow = "";
   }
+  window.bukaPetaKota = bukaPeta;
   const btnPeta = document.getElementById("btn-peta");
   if (btnPeta) btnPeta.onclick = bukaPeta;
   document.getElementById("peta-close")?.addEventListener("click", tutupPeta);
@@ -1744,7 +1745,7 @@ function bukaDariHash() {
     else if (nama === "menu-avatar") { tampilHalaman("beranda"); document.querySelector("#dropdown-avatar")?.classList.add("buka"); }
     else if (nama === "menu-mobile") { tampilHalaman("beranda"); const n = document.querySelector("#mobile-navigation"); if (n) { n.hidden = false; n.classList.add("buka"); } }
     else if (nama === "tambah-produk") { bukaDasbor(); const m = document.querySelector("#modal-tambah-produk"); if (m) m.hidden = false; }
-    else if (nama === "peta") { tampilHalaman("beranda"); const m = document.querySelector("#modal-peta"); if (m) m.hidden = false; }
+    else if (nama === "peta") { tampilHalaman("beranda"); if (window.bukaPetaKota) window.bukaPetaKota(); }
     else if (nama === "login") bukaAuth("masuk");
     else if (nama === "login-pelanggan") bukaAuth("masuk", "", "pelanggan");
     else if (nama === "login-vendor") bukaAuth("masuk", "", "vendor");
