@@ -42,8 +42,13 @@ function toast(pesan) {
   setTimeout(() => (t.hidden = true), 3000);
 }
 
+let dariHash = false;
 function tampilHalaman(nama) {
   document.querySelectorAll(".page").forEach((p) => (p.hidden = true));
+  if (!dariHash) {
+    const hash = nama === "beranda" ? "#beranda" : "#" + nama + (nama === "detail" && window.__detailId ? "/" + window.__detailId : "");
+    if (location.hash !== hash) history.pushState(null, "", hash);
+  }
   $("#page-" + nama).hidden = false;
   window.scrollTo(0, 0);
   // Carousel promo hanya jalan di beranda. Kalau halaman disembunyikan,
@@ -256,6 +261,7 @@ function renderBanding() {
 
 // ---------- Detail ----------
 function bukaDetail(id) {
+  window.__detailId = id;
   const k = semuaBarang().find((x) => x.id === id);
   if (!k) return;
   const ada = k.tersedia && stokProduk(k) > 0;
@@ -1715,3 +1721,24 @@ document.getElementById("bayar-close")?.addEventListener("click", () => {
   clearInterval(bayarTimer);
   document.getElementById("modal-bayar").hidden = true;
 });
+
+
+// ---------- Link per halaman (#beranda, #detail/..., #dasbor, dst) ----------
+function bukaDariHash() {
+  const mentah = location.hash.replace(/^#\/?/, "");
+  if (!mentah) return;
+  const [nama, param] = mentah.split("/");
+  dariHash = true;
+  try {
+    if (nama === "detail") bukaDetail(param || semuaKamera()[0]?.id);
+    else if (nama === "dasbor" || nama === "dasbor-vendor") bukaDasbor();
+    else if (nama === "produk") bukaProdukSaya();
+    else if (nama === "booking-saya") bukaBookingSaya();
+    else if (nama === "chat" && window.bukaChat) bukaChat();
+    else if (nama === "notifikasi" && window.bukaNotifikasi) bukaNotifikasi();
+    else if (document.querySelector("#page-" + nama)) tampilHalaman(nama);
+  } finally { dariHash = false; }
+}
+window.addEventListener("hashchange", bukaDariHash);
+window.addEventListener("popstate", bukaDariHash);
+setTimeout(bukaDariHash, 600);
