@@ -1751,7 +1751,7 @@ function bukaDariHash() {
     else if (nama === "daftar") bukaAuth("daftar");
     else if (nama === "daftar-pelanggan") bukaAuth("daftar", "", "pelanggan");
     else if (nama === "daftar-vendor") bukaAuth("daftar", "", "vendor");
-    else if (nama === "bayar-dp") bukaBookingSaya();
+    else if (nama === "bayar-dp") { const b = bookings[0]; if (b) bukaPembayaran(b.id); else bukaBookingSaya(); }
     else if (nama === "chat" && window.bukaChat) bukaChat();
     else if (nama === "notifikasi" && window.bukaNotifikasi) bukaNotifikasi();
     else if (document.querySelector("#page-" + nama)) tampilHalaman(nama);
