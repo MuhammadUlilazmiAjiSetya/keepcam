@@ -1738,6 +1738,7 @@ function bukaDariHash() {
     else if (nama === "dasbor" || nama === "dasbor-vendor") bukaDasbor();
     else if (nama === "produk") bukaProdukSaya();
     else if (nama === "booking-saya") bukaBookingSaya();
+    else if (nama === "cari-apa") { tampilHalaman("beranda"); const d = document.querySelector("#dropdown-cari-apa"); if (d) d.classList.add("buka"); }
     else if (nama === "login") bukaAuth("masuk");
     else if (nama === "login-pelanggan") bukaAuth("masuk", "", "pelanggan");
     else if (nama === "login-vendor") bukaAuth("masuk", "", "vendor");
